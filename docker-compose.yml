@@ -84,8 +84,8 @@ services:
 
   api-gateway:
     build:
-      context: ./backend/api-gateway
-      dockerfile: Dockerfile
+      context: ./backend
+      dockerfile: api-gateway/Dockerfile
     container_name: worksphere-api-gateway
     environment:
       SPRING_PROFILES_ACTIVE: docker
@@ -114,8 +114,8 @@ services:
 
   auth-service:
     build:
-      context: ./backend/auth-service
-      dockerfile: Dockerfile
+      context: ./backend
+      dockerfile: auth-service/Dockerfile
     container_name: worksphere-auth-service
     environment:
       SPRING_PROFILES_ACTIVE: docker
@@ -137,8 +137,8 @@ services:
 
   organization-service:
     build:
-      context: ./backend/organization-service
-      dockerfile: Dockerfile
+      context: ./backend
+      dockerfile: organization-service/Dockerfile
     container_name: worksphere-organization-service
     environment:
       SPRING_PROFILES_ACTIVE: docker
@@ -158,8 +158,8 @@ services:
 
   employee-service:
     build:
-      context: ./backend/employee-service
-      dockerfile: Dockerfile
+      context: ./backend
+      dockerfile: employee-service/Dockerfile
     container_name: worksphere-employee-service
     environment:
       SPRING_PROFILES_ACTIVE: docker
@@ -179,8 +179,8 @@ services:
 
   project-task-service:
     build:
-      context: ./backend/project-task-service
-      dockerfile: Dockerfile
+      context: ./backend
+      dockerfile: project-task-service/Dockerfile
     container_name: worksphere-project-task-service
     environment:
       SPRING_PROFILES_ACTIVE: docker
@@ -200,8 +200,8 @@ services:
 
   work-management-service:
     build:
-      context: ./backend/work-management-service
-      dockerfile: Dockerfile
+      context: ./backend
+      dockerfile: work-management-service/Dockerfile
     container_name: worksphere-work-management-service
     environment:
       SPRING_PROFILES_ACTIVE: docker
@@ -220,8 +220,8 @@ services:
 
   notification-service:
     build:
-      context: ./backend/notification-service
-      dockerfile: Dockerfile
+      context: ./backend
+      dockerfile: notification-service/Dockerfile
     container_name: worksphere-notification-service
     environment:
       SPRING_PROFILES_ACTIVE: docker
@@ -242,8 +242,8 @@ services:
 
   recruitment-service:
     build:
-      context: ./backend/recruitment-service
-      dockerfile: Dockerfile
+      context: ./backend
+      dockerfile: recruitment-service/Dockerfile
     container_name: worksphere-recruitment-service
     environment:
       SPRING_PROFILES_ACTIVE: docker
@@ -262,8 +262,8 @@ services:
 
   analytics-audit-service:
     build:
-      context: ./backend/analytics-audit-service
-      dockerfile: Dockerfile
+      context: ./backend
+      dockerfile: analytics-audit-service/Dockerfile
     container_name: worksphere-analytics-audit-service
     environment:
       SPRING_PROFILES_ACTIVE: docker
