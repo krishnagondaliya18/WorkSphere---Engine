@@ -1,7 +1,6 @@
 import React from 'react';
-import { Outlet } from 'react-router-dom';
-import { Navbar } from '@/shared/components/layout/Navbar';
-import { Sidebar, type NavItem } from '@/shared/components/layout/Sidebar';
+import { PortalLayout } from '@/layouts/PortalLayout';
+import type { NavItem } from '@/shared/components/layout/Sidebar';
 import {
   LayoutDashboard,
   Building,
@@ -26,14 +25,10 @@ const ownerNavItems: NavItem[] = [
 
 export const OwnerLayout: React.FC = () => {
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50">
-      <Navbar portalTitle="Company Owner Portal" />
-      <div className="flex flex-1">
-        <Sidebar title="Owner Navigation" items={ownerNavItems} />
-        <main className="flex-1 p-6 lg:p-8 max-w-7xl">
-          <Outlet />
-        </main>
-      </div>
-    </div>
+    <PortalLayout
+      portalTitle="Company Owner Portal"
+      sidebarTitle="Owner Navigation"
+      navItems={ownerNavItems}
+    />
   );
 };

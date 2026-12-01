@@ -14,7 +14,7 @@ export const OwnerDashboardPage: React.FC = () => {
             Overview of {activeOrganization?.organizationName || 'your company workspace'}
           </p>
         </div>
-        <div className="flex items-center space-x-2 text-xs font-semibold text-teal-700 bg-teal-50 px-3 py-1.5 rounded-lg border border-teal-200">
+        <div className="self-start sm:self-auto flex items-center space-x-2 text-xs font-semibold text-teal-700 bg-teal-50 px-3 py-1.5 rounded-lg border border-teal-200">
           <ShieldCheck className="w-4 h-4 text-teal-600" />
           <span>Tenant ID: {activeOrganization?.organizationId?.slice(0, 8)}...</span>
         </div>
@@ -60,9 +60,9 @@ export const OwnerDashboardPage: React.FC = () => {
       </div>
 
       {/* Domain Services Status Grid */}
-      <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
+      <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-6 shadow-sm">
         <h3 className="text-base font-bold text-slate-900 mb-4">Enterprise Services Connected</h3>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 text-xs">
           <div className="p-3 rounded-lg bg-slate-50 border border-slate-100 flex items-center justify-between">
             <span className="font-semibold text-slate-700">Auth Service</span>
             <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">8081 OK</span>

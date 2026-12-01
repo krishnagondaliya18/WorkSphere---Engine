@@ -1,7 +1,6 @@
 import React from 'react';
-import { Outlet } from 'react-router-dom';
-import { Navbar } from '@/shared/components/layout/Navbar';
-import { Sidebar, type NavItem } from '@/shared/components/layout/Sidebar';
+import { PortalLayout } from '@/layouts/PortalLayout';
+import type { NavItem } from '@/shared/components/layout/Sidebar';
 import {
   FileText,
   Calendar,
@@ -18,14 +17,10 @@ const candidateNavItems: NavItem[] = [
 
 export const CandidateLayout: React.FC = () => {
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50">
-      <Navbar portalTitle="Candidate Portal" />
-      <div className="flex flex-1">
-        <Sidebar title="Applicant Portal" items={candidateNavItems} />
-        <main className="flex-1 p-6 lg:p-8 max-w-7xl">
-          <Outlet />
-        </main>
-      </div>
-    </div>
+    <PortalLayout
+      portalTitle="Candidate Portal"
+      sidebarTitle="Applicant Portal"
+      navItems={candidateNavItems}
+    />
   );
 };

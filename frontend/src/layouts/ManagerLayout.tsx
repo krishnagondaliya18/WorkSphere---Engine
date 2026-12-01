@@ -1,7 +1,6 @@
 import React from 'react';
-import { Outlet } from 'react-router-dom';
-import { Navbar } from '@/shared/components/layout/Navbar';
-import { Sidebar, type NavItem } from '@/shared/components/layout/Sidebar';
+import { PortalLayout } from '@/layouts/PortalLayout';
+import type { NavItem } from '@/shared/components/layout/Sidebar';
 import {
   FolderKanban,
   CheckSquare,
@@ -23,14 +22,10 @@ const managerNavItems: NavItem[] = [
 
 export const ManagerLayout: React.FC = () => {
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50">
-      <Navbar portalTitle="Project Manager Portal" />
-      <div className="flex flex-1">
-        <Sidebar title="Manager Navigation" items={managerNavItems} />
-        <main className="flex-1 p-6 lg:p-8 max-w-7xl">
-          <Outlet />
-        </main>
-      </div>
-    </div>
+    <PortalLayout
+      portalTitle="Project Manager Portal"
+      sidebarTitle="Manager Navigation"
+      navItems={managerNavItems}
+    />
   );
 };

@@ -15,29 +15,29 @@ export const LandingPage: React.FC = () => {
   return (
     <div className="bg-white">
       {/* Hero Section */}
-      <section className="relative overflow-hidden py-20 lg:py-28 bg-gradient-to-b from-teal-50/50 via-white to-slate-50">
+      <section className="relative overflow-hidden py-14 sm:py-20 lg:py-28 bg-gradient-to-b from-teal-50/50 via-white to-slate-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
-          <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-teal-100 text-teal-800 text-xs font-semibold mb-6">
-            <Zap className="w-3.5 h-3.5" />
+          <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-teal-100 text-teal-800 text-xs font-semibold mb-5 sm:mb-6">
+            <Zap className="w-3.5 h-3.5 shrink-0" />
             <span>WorkSphere Engine 1.0 Enterprise Architecture</span>
           </div>
-          <h1 className="text-4xl sm:text-6xl font-extrabold text-slate-900 tracking-tight max-w-4xl mx-auto leading-tight">
+          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold text-slate-900 tracking-tight max-w-4xl mx-auto leading-tight">
             The Multi-Tenant Workforce & Company Operations Platform
           </h1>
-          <p className="mt-6 text-lg sm:text-xl text-slate-600 max-w-2xl mx-auto leading-relaxed">
+          <p className="mt-4 sm:mt-6 text-base sm:text-xl text-slate-600 max-w-2xl mx-auto leading-relaxed">
             Cryptographically isolated company workspaces, distributed Spring Boot 3 microservices, Kafka KRaft event mesh, and role-driven workforce operations.
           </p>
-          <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
+          <div className="mt-8 sm:mt-10 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
             <Link
               to="/register"
-              className="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold text-base shadow-lg shadow-teal-600/20 transition-all flex items-center justify-center space-x-2"
+              className="w-full sm:w-auto px-6 sm:px-8 py-3.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm sm:text-base shadow-lg shadow-teal-600/20 transition-all flex items-center justify-center space-x-2"
             >
               <span>Get Started Now</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
             <Link
               to="/login"
-              className="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 font-semibold text-base transition-colors"
+              className="w-full sm:w-auto px-6 sm:px-8 py-3.5 rounded-xl bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 font-semibold text-sm sm:text-base transition-colors text-center"
             >
               Sign In to Organization
             </Link>
@@ -46,17 +46,17 @@ export const LandingPage: React.FC = () => {
       </section>
 
       {/* Architectural Highlights */}
-      <section className="py-20 bg-slate-50 border-y border-slate-200">
+      <section className="py-14 sm:py-20 bg-slate-50 border-y border-slate-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto mb-16">
+          <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-16">
             <h2 className="text-xs uppercase tracking-wider font-bold text-teal-600">Enterprise Foundation</h2>
-            <p className="mt-2 text-3xl font-extrabold text-slate-900">
+            <p className="mt-2 text-2xl sm:text-3xl font-extrabold text-slate-900">
               Built for Scale, Reliability, and Zero-Trust Multi-Tenancy
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <div className="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
+            <div className="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
               <div className="w-12 h-12 rounded-xl bg-teal-50 border border-teal-100 flex items-center justify-center text-teal-600 mb-6">
                 <ShieldCheck className="w-6 h-6" />
               </div>
@@ -90,11 +90,11 @@ export const LandingPage: React.FC = () => {
       </section>
 
       {/* Role Workspaces Preview */}
-      <section className="py-20 bg-white">
+      <section className="py-14 sm:py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto mb-16">
+          <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-16">
             <h2 className="text-xs uppercase tracking-wider font-bold text-teal-600">Unified Experience</h2>
-            <p className="mt-2 text-3xl font-extrabold text-slate-900">
+            <p className="mt-2 text-2xl sm:text-3xl font-extrabold text-slate-900">
               Tailored Portals for Every Stakeholder
             </p>
           </div>
