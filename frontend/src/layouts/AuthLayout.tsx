@@ -14,7 +14,7 @@ export const AuthLayout: React.FC = () => {
         </Link>
         <div className="mt-2 flex items-center justify-center space-x-1.5 text-xs text-teal-400 font-medium">
           <ShieldCheck className="w-4 h-4 shrink-0" />
-          <span>Multi-Tenant Enterprise Isolation</span>
+          <span>Secure Organization Workspace</span>
         </div>
       </div>
 
@@ -23,7 +23,7 @@ export const AuthLayout: React.FC = () => {
           <Outlet />
         </div>
         <div className="mt-6 text-center text-[11px] sm:text-xs text-slate-400 px-2">
-          WorkSphere SaaS Engine &bull; Spring Cloud API Gateway &bull; Dual-Identity Security
+          WorkSphere Platform &bull; Role-Based Access Control &bull; Organization-Level Privacy
         </div>
       </div>
     </div>

@@ -86,7 +86,7 @@ export const LoginPage: React.FC = () => {
     <div>
       <div className="mb-6 text-center">
         <h2 className="text-xl font-bold text-slate-900">Sign in to your account</h2>
-        <p className="text-xs text-slate-500 mt-1">Access your multi-tenant workspace</p>
+        <p className="text-xs text-slate-500 mt-1">Access your company workspace</p>
       </div>
 
       {errorMessage && (

@@ -77,7 +77,7 @@ export const RegisterPage: React.FC = () => {
     <div>
       <div className="mb-6 text-center">
         <h2 className="text-xl font-bold text-slate-900">Create company workspace</h2>
-        <p className="text-xs text-slate-500 mt-1">Get started with your multi-tenant environment</p>
+        <p className="text-xs text-slate-500 mt-1">Set up your dedicated organization workspace</p>
       </div>
 
       {errorMessage && (

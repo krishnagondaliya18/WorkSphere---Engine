@@ -95,11 +95,11 @@ export const PublicLayout: React.FC = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center text-center sm:text-left gap-4 sm:gap-6">
           <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
             <Layers className="w-5 h-5 text-teal-400 shrink-0" />
-            <span className="font-semibold text-slate-200 text-sm">WorkSphere Engine</span>
-            <span className="text-xs text-slate-500 hidden sm:inline">| Enterprise Multi-Tenant Workforce SaaS</span>
+            <span className="font-semibold text-slate-200 text-sm">WorkSphere</span>
+            <span className="text-xs text-slate-500 hidden sm:inline">| Unified Workforce &amp; Operations Platform</span>
           </div>
           <div className="text-xs text-slate-500">
-            &copy; {new Date().getFullYear()} WorkSphere Inc. All rights reserved. Built with React 19 & Spring Cloud.
+            &copy; {new Date().getFullYear()} WorkSphere Inc. All rights reserved.
           </div>
         </div>
       </footer>
