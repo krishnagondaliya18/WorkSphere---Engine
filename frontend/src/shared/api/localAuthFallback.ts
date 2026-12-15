@@ -3,7 +3,7 @@ import type { ApiResponse, OrganizationMembership, UserProfile, UserRole } from 
 
 const DEMO_ACCOUNTS_KEY = 'worksphere_demo_accounts';
 
-interface StoredDemoAccount {
+export interface StoredDemoAccount {
   user: UserProfile;
   password: string;
   memberships: OrganizationMembership[];
@@ -84,6 +84,8 @@ export function normalizeAuthSession(
         isActive: true,
       },
     ];
+  } else if (userRoles.includes('ROLE_CANDIDATE') && !fallbackOrgName) {
+    memberships = [];
   } else {
     const orgName = fallbackOrgName || 'Primary Workspace';
     memberships = [
@@ -130,7 +132,7 @@ export function isBackendUnavailableError(err: unknown): boolean {
   return false;
 }
 
-function loadStoredAccounts(): StoredDemoAccount[] {
+export function loadStoredAccounts(): StoredDemoAccount[] {
   try {
     const raw = localStorage.getItem(DEMO_ACCOUNTS_KEY);
     if (!raw) return [];
@@ -143,6 +145,76 @@ function loadStoredAccounts(): StoredDemoAccount[] {
 
 function saveStoredAccounts(accounts: StoredDemoAccount[]): void {
   localStorage.setItem(DEMO_ACCOUNTS_KEY, JSON.stringify(accounts));
+}
+
+export function upsertLocalUserAccount(params: {
+  id: string;
+  email: string;
+  firstName: string;
+  lastName: string;
+  password: string;
+  role: UserRole;
+  organizationId?: string;
+  organizationName?: string;
+}): void {
+  const normalizedEmail = params.email.trim().toLowerCase();
+  const accounts = loadStoredAccounts();
+  const existingIdx = accounts.findIndex(
+    (acc) => acc.user.email.toLowerCase() === normalizedEmail
+  );
+
+  const membership: OrganizationMembership | null =
+    params.organizationId && params.organizationName
+      ? {
+          organizationId: params.organizationId,
+          organizationName: params.organizationName,
+          slug: slugifyOrganization(params.organizationName),
+          role: params.role,
+          isActive: true,
+        }
+      : null;
+
+  if (existingIdx >= 0) {
+    const existing = accounts[existingIdx];
+    const updatedRoles = Array.from(new Set([...existing.user.roles, params.role]));
+    const updatedMemberships = membership
+      ? [
+          ...existing.memberships.filter(
+            (m) => m.organizationId !== membership.organizationId
+          ),
+          membership,
+        ]
+      : existing.memberships;
+
+    accounts[existingIdx] = {
+      ...existing,
+      password: params.password || existing.password,
+      user: {
+        ...existing.user,
+        id: params.id || existing.user.id,
+        firstName: params.firstName,
+        lastName: params.lastName,
+        activeOrganizationId: params.organizationId || existing.user.activeOrganizationId,
+        roles: updatedRoles,
+      },
+      memberships: updatedMemberships,
+    };
+  } else {
+    accounts.push({
+      password: params.password,
+      user: {
+        id: params.id,
+        email: normalizedEmail,
+        firstName: params.firstName,
+        lastName: params.lastName,
+        activeOrganizationId: params.organizationId,
+        roles: [params.role],
+      },
+      memberships: membership ? [membership] : [],
+    });
+  }
+
+  saveStoredAccounts(accounts);
 }
 
 export function registerLocalWorkspace(data: {
@@ -194,6 +266,41 @@ export function registerLocalWorkspace(data: {
   };
 }
 
+export function registerLocalCandidate(data: {
+  firstName: string;
+  lastName: string;
+  email: string;
+  password: string;
+}): AuthSessionPayload {
+  const normalizedEmail = data.email.trim().toLowerCase();
+  const accounts = loadStoredAccounts();
+
+  if (accounts.some((acc) => acc.user.email.toLowerCase() === normalizedEmail)) {
+    throw new Error(`An account with email ${normalizedEmail} already exists. Please sign in.`);
+  }
+
+  const user: UserProfile = {
+    id: generateId(),
+    email: normalizedEmail,
+    firstName: data.firstName.trim(),
+    lastName: data.lastName.trim(),
+    roles: ['ROLE_CANDIDATE'],
+  };
+
+  accounts.push({
+    user,
+    password: data.password,
+    memberships: [],
+  });
+  saveStoredAccounts(accounts);
+
+  return {
+    accessToken: `ws_local_${generateId()}`,
+    user,
+    memberships: [],
+  };
+}
+
 export function loginLocalWorkspace(data: {
   email: string;
   password: string;
@@ -213,7 +320,6 @@ export function loginLocalWorkspace(data: {
     };
   }
 
-  // Allow signing in with pre-seeded demo credentials when no live backend is attached
   const seeded = SEEDED_DEMO_USERS.find((u) => u.user.email === normalizedEmail);
   if (seeded && data.password === seeded.password) {
     return {
@@ -223,10 +329,10 @@ export function loginLocalWorkspace(data: {
     };
   }
 
-  throw new Error('Invalid email or password. Please register an organization or use a demo account.');
+  throw new Error('Invalid email or password. Please register an account or use a demo portal.');
 }
 
-const SEEDED_DEMO_ORG_ID = 'org-acme-global-001';
+export const SEEDED_DEMO_ORG_ID = 'org-acme-global-001';
 
 export const SEEDED_DEMO_USERS: StoredDemoAccount[] = [
   {
@@ -308,5 +414,16 @@ export const SEEDED_DEMO_USERS: StoredDemoAccount[] = [
         isActive: true,
       },
     ],
+  },
+  {
+    password: 'Password@123',
+    user: {
+      id: 'usr-cand-005',
+      email: 'student@worksphere.app',
+      firstName: 'Neha',
+      lastName: 'Desai',
+      roles: ['ROLE_CANDIDATE'],
+    },
+    memberships: [],
   },
 ];

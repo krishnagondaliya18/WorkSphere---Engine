@@ -14,18 +14,69 @@ import { PlatformAdminLayout } from '@/layouts/PlatformAdminLayout';
 import { ProtectedRoute } from '@/shared/components/guard/ProtectedRoute';
 import { RoleGuard } from '@/shared/components/guard/RoleGuard';
 
-// Pages
+// Public & Auth Pages
 import { LandingPage } from '@/pages/public/LandingPage';
+import { CareersPage } from '@/pages/public/CareersPage';
 import { NotFoundPage } from '@/pages/public/NotFoundPage';
 import { LoginPage } from '@/pages/auth/LoginPage';
 import { RegisterPage } from '@/pages/auth/RegisterPage';
 import { SelectOrganizationPage } from '@/pages/auth/SelectOrganizationPage';
 
+// Owner Pages
 import { OwnerDashboardPage } from '@/pages/owner/OwnerDashboardPage';
+import {
+  OwnerOrganizationPage,
+  OwnerDepartmentsPage,
+  OwnerMembersPage,
+  OwnerProjectsPage,
+  OwnerAnalyticsPage,
+  OwnerAuditLogsPage,
+  OwnerSettingsPage,
+} from '@/pages/owner/OwnerWorkspacePages';
+
+// HR Pages
 import { HRDashboardPage } from '@/pages/hr/HRDashboardPage';
+import {
+  HREmployeesPage,
+  HRDepartmentsPage,
+  HRDesignationsPage,
+  HRJobsPage,
+  HRCandidatesPage,
+  HRAttendancePage,
+  HRSettingsPage,
+} from '@/pages/hr/HRWorkspacePages';
+
+// Manager (Senior) Pages
 import { ManagerDashboardPage } from '@/pages/manager/ManagerDashboardPage';
+import {
+  ManagerProjectsPage,
+  ManagerTasksPage,
+  ManagerWorkReportsPage,
+  ManagerRequestsPage,
+  ManagerTeamPage,
+  ManagerSchedulesPage,
+} from '@/pages/manager/ManagerWorkspacePages';
+
+// Employee (Junior) Pages
 import { EmployeeDashboardPage } from '@/pages/employee/EmployeeDashboardPage';
+import {
+  EmployeeTasksPage,
+  EmployeeSubmitReportPage,
+  EmployeeReportsHistoryPage,
+  EmployeeRequestsPage,
+  EmployeeProfilePage,
+  EmployeeNotificationsPage,
+} from '@/pages/employee/EmployeeWorkspacePages';
+
+// Candidate / Student Pages
 import { CandidatePortalPage } from '@/pages/candidate/CandidatePortalPage';
+import {
+  CandidateInterviewsPage,
+  CandidateMessagesPage,
+  CandidateProfilePage,
+} from '@/pages/candidate/CandidateWorkspacePages';
+
+// Admin Page
 import { PlatformAdminDashboardPage } from '@/pages/admin/PlatformAdminDashboardPage';
 
 export const router = createBrowserRouter([
@@ -35,7 +86,7 @@ export const router = createBrowserRouter([
     element: <PublicLayout />,
     children: [
       { index: true, element: <LandingPage /> },
-      { path: 'careers', element: <LandingPage /> }, // career portal preview
+      { path: 'careers', element: <CareersPage /> },
       { path: '404', element: <NotFoundPage /> },
     ],
   },
@@ -71,13 +122,13 @@ export const router = createBrowserRouter([
     children: [
       { index: true, element: <Navigate to="/owner/dashboard" replace /> },
       { path: 'dashboard', element: <OwnerDashboardPage /> },
-      { path: 'organization', element: <OwnerDashboardPage /> },
-      { path: 'departments', element: <OwnerDashboardPage /> },
-      { path: 'members', element: <OwnerDashboardPage /> },
-      { path: 'projects', element: <OwnerDashboardPage /> },
-      { path: 'analytics', element: <OwnerDashboardPage /> },
-      { path: 'audit-logs', element: <OwnerDashboardPage /> },
-      { path: 'settings', element: <OwnerDashboardPage /> },
+      { path: 'organization', element: <OwnerOrganizationPage /> },
+      { path: 'departments', element: <OwnerDepartmentsPage /> },
+      { path: 'members', element: <OwnerMembersPage /> },
+      { path: 'projects', element: <OwnerProjectsPage /> },
+      { path: 'analytics', element: <OwnerAnalyticsPage /> },
+      { path: 'audit-logs', element: <OwnerAuditLogsPage /> },
+      { path: 'settings', element: <OwnerSettingsPage /> },
     ],
   },
 
@@ -94,22 +145,24 @@ export const router = createBrowserRouter([
     children: [
       { index: true, element: <Navigate to="/hr/dashboard" replace /> },
       { path: 'dashboard', element: <HRDashboardPage /> },
-      { path: 'employees', element: <HRDashboardPage /> },
-      { path: 'departments', element: <HRDashboardPage /> },
-      { path: 'designations', element: <HRDashboardPage /> },
-      { path: 'recruitment/jobs', element: <HRDashboardPage /> },
-      { path: 'recruitment/candidates', element: <HRDashboardPage /> },
-      { path: 'attendance', element: <HRDashboardPage /> },
-      { path: 'settings', element: <HRDashboardPage /> },
+      { path: 'employees', element: <HREmployeesPage /> },
+      { path: 'departments', element: <HRDepartmentsPage /> },
+      { path: 'designations', element: <HRDesignationsPage /> },
+      { path: 'recruitment/jobs', element: <HRJobsPage /> },
+      { path: 'recruitment/candidates', element: <HRCandidatesPage /> },
+      { path: 'attendance', element: <HRAttendancePage /> },
+      { path: 'settings', element: <HRSettingsPage /> },
     ],
   },
 
-  // Project Manager Routes
+  // Project Manager (Senior) Routes
   {
     path: '/manager',
     element: (
       <ProtectedRoute>
-        <RoleGuard allowedRoles={['ROLE_PROJECT_MANAGER', 'ROLE_COMPANY_OWNER', 'ROLE_PLATFORM_ADMIN']}>
+        <RoleGuard
+          allowedRoles={['ROLE_PROJECT_MANAGER', 'ROLE_COMPANY_OWNER', 'ROLE_PLATFORM_ADMIN']}
+        >
           <ManagerLayout />
         </RoleGuard>
       </ProtectedRoute>
@@ -117,16 +170,16 @@ export const router = createBrowserRouter([
     children: [
       { index: true, element: <Navigate to="/manager/dashboard" replace /> },
       { path: 'dashboard', element: <ManagerDashboardPage /> },
-      { path: 'projects', element: <ManagerDashboardPage /> },
-      { path: 'tasks', element: <ManagerDashboardPage /> },
-      { path: 'work-reports', element: <ManagerDashboardPage /> },
-      { path: 'requests', element: <ManagerDashboardPage /> },
-      { path: 'team', element: <ManagerDashboardPage /> },
-      { path: 'schedules', element: <ManagerDashboardPage /> },
+      { path: 'projects', element: <ManagerProjectsPage /> },
+      { path: 'tasks', element: <ManagerTasksPage /> },
+      { path: 'work-reports', element: <ManagerWorkReportsPage /> },
+      { path: 'requests', element: <ManagerRequestsPage /> },
+      { path: 'team', element: <ManagerTeamPage /> },
+      { path: 'schedules', element: <ManagerSchedulesPage /> },
     ],
   },
 
-  // Employee Workspace Routes
+  // Employee (Junior) Workspace Routes
   {
     path: '/employee',
     element: (
@@ -147,16 +200,16 @@ export const router = createBrowserRouter([
     children: [
       { index: true, element: <Navigate to="/employee/dashboard" replace /> },
       { path: 'dashboard', element: <EmployeeDashboardPage /> },
-      { path: 'tasks', element: <EmployeeDashboardPage /> },
-      { path: 'submit-report', element: <EmployeeDashboardPage /> },
-      { path: 'reports', element: <EmployeeDashboardPage /> },
-      { path: 'requests', element: <EmployeeDashboardPage /> },
-      { path: 'profile', element: <EmployeeDashboardPage /> },
-      { path: 'notifications', element: <EmployeeDashboardPage /> },
+      { path: 'tasks', element: <EmployeeTasksPage /> },
+      { path: 'submit-report', element: <EmployeeSubmitReportPage /> },
+      { path: 'reports', element: <EmployeeReportsHistoryPage /> },
+      { path: 'requests', element: <EmployeeRequestsPage /> },
+      { path: 'profile', element: <EmployeeProfilePage /> },
+      { path: 'notifications', element: <EmployeeNotificationsPage /> },
     ],
   },
 
-  // Candidate Portal Routes
+  // Candidate / Student Portal Routes
   {
     path: '/candidate',
     element: (
@@ -169,8 +222,9 @@ export const router = createBrowserRouter([
     children: [
       { index: true, element: <Navigate to="/candidate/applications" replace /> },
       { path: 'applications', element: <CandidatePortalPage /> },
-      { path: 'interviews', element: <CandidatePortalPage /> },
-      { path: 'profile', element: <CandidatePortalPage /> },
+      { path: 'interviews', element: <CandidateInterviewsPage /> },
+      { path: 'messages', element: <CandidateMessagesPage /> },
+      { path: 'profile', element: <CandidateProfilePage /> },
     ],
   },
 

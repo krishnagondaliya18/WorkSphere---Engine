@@ -35,12 +35,20 @@ export const LoginPage: React.FC = () => {
     resolver: zodResolver(loginSchema),
   });
 
-  const redirectByMembership = (memberships: OrganizationMembership[]) => {
+  const redirectBySession = (
+    memberships: OrganizationMembership[],
+    roles: string[] = []
+  ) => {
+    if (roles.includes('ROLE_CANDIDATE') && memberships.length === 0) {
+      navigate('/candidate/applications');
+      return;
+    }
     if (memberships.length > 0) {
       const firstRole = memberships[0].role;
       if (firstRole === 'ROLE_COMPANY_OWNER') navigate('/owner/dashboard');
       else if (firstRole === 'ROLE_HR_MANAGER') navigate('/hr/dashboard');
       else if (firstRole === 'ROLE_PROJECT_MANAGER') navigate('/manager/dashboard');
+      else if (firstRole === 'ROLE_CANDIDATE') navigate('/candidate/applications');
       else navigate('/employee/dashboard');
     } else {
       navigate('/select-organization');
@@ -58,14 +66,14 @@ export const LoginPage: React.FC = () => {
       if (!isValidApiResponse(response.data)) {
         const session = loginLocalWorkspace(data);
         login(session.accessToken, session.user, session.memberships);
-        redirectByMembership(session.memberships);
+        redirectBySession(session.memberships, session.user.roles);
         return;
       }
 
       if (response.data.success && response.data.data) {
         const session = normalizeAuthSession(response.data.data);
         login(session.accessToken, session.user, session.memberships);
-        redirectByMembership(session.memberships);
+        redirectBySession(session.memberships, session.user.roles);
         return;
       }
 
@@ -75,7 +83,7 @@ export const LoginPage: React.FC = () => {
         try {
           const session = loginLocalWorkspace(data);
           login(session.accessToken, session.user, session.memberships);
-          redirectByMembership(session.memberships);
+          redirectBySession(session.memberships, session.user.roles);
           return;
         } catch (localErr: unknown) {
           const localMsg =
@@ -97,7 +105,7 @@ export const LoginPage: React.FC = () => {
     const demoAccount = SEEDED_DEMO_USERS.find((u) => u.user.email === email);
     if (!demoAccount) return;
     login(`ws_demo_${demoAccount.user.id}`, demoAccount.user, demoAccount.memberships);
-    redirectByMembership(demoAccount.memberships);
+    redirectBySession(demoAccount.memberships, demoAccount.user.roles);
   };
 
   return (
@@ -203,6 +211,13 @@ export const LoginPage: React.FC = () => {
             className="px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200 text-slate-700 hover:bg-teal-50 hover:border-teal-300 hover:text-teal-800 transition-colors"
           >
             Employee
+          </button>
+          <button
+            type="button"
+            onClick={() => handleQuickDemoSignIn('student@worksphere.app')}
+            className="col-span-2 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-teal-200 bg-teal-50/50 text-teal-800 hover:bg-teal-100 transition-colors"
+          >
+            Student / Candidate Portal
           </button>
         </div>
       </div>

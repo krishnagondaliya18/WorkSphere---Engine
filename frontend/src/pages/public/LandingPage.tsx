@@ -42,6 +42,12 @@ export const LandingPage: React.FC = () => {
             >
               Sign In to Organization
             </Link>
+            <Link
+              to="/careers"
+              className="w-full sm:w-auto px-6 sm:px-8 py-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm sm:text-base transition-colors text-center"
+            >
+              Student Careers &amp; Jobs
+            </Link>
           </div>
         </div>
       </section>
