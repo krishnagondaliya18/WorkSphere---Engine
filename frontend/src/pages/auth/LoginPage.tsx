@@ -5,7 +5,14 @@ import { z } from 'zod';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/shared/hooks/useAuth';
 import { gatewayClient } from '@/shared/api/gatewayClient';
-import type { ApiResponse } from '@/shared/api/types';
+import {
+  isBackendUnavailableError,
+  isValidApiResponse,
+  loginLocalWorkspace,
+  normalizeAuthSession,
+  SEEDED_DEMO_USERS,
+} from '@/shared/api/localAuthFallback';
+import type { ApiResponse, OrganizationMembership } from '@/shared/api/types';
 import { Lock, Mail, AlertCircle, Loader2 } from 'lucide-react';
 
 const loginSchema = z.object({
@@ -28,58 +35,69 @@ export const LoginPage: React.FC = () => {
     resolver: zodResolver(loginSchema),
   });
 
+  const redirectByMembership = (memberships: OrganizationMembership[]) => {
+    if (memberships.length > 0) {
+      const firstRole = memberships[0].role;
+      if (firstRole === 'ROLE_COMPANY_OWNER') navigate('/owner/dashboard');
+      else if (firstRole === 'ROLE_HR_MANAGER') navigate('/hr/dashboard');
+      else if (firstRole === 'ROLE_PROJECT_MANAGER') navigate('/manager/dashboard');
+      else navigate('/employee/dashboard');
+    } else {
+      navigate('/select-organization');
+    }
+  };
+
   const onSubmit = async (data: LoginFormData) => {
     setErrorMessage(null);
     try {
-      const response = await gatewayClient.post<
-        ApiResponse<{
-          accessToken: string;
-          user: {
-            id: string;
-            email: string;
-            firstName: string;
-            lastName: string;
-            roles: string[];
-          };
-          memberships: Array<{
-            organizationId: string;
-            organizationName: string;
-            slug: string;
-            role: string;
-            isActive: boolean;
-          }>;
-        }>
-      >('/auth/login', data);
+      const response = await gatewayClient.post<ApiResponse<Record<string, unknown>>>(
+        '/auth/login',
+        data
+      );
+
+      if (!isValidApiResponse(response.data)) {
+        const session = loginLocalWorkspace(data);
+        login(session.accessToken, session.user, session.memberships);
+        redirectByMembership(session.memberships);
+        return;
+      }
 
       if (response.data.success && response.data.data) {
-        const { accessToken, user, memberships } = response.data.data;
-        login(
-          accessToken,
-          {
-            id: user.id,
-            email: user.email,
-            firstName: user.firstName,
-            lastName: user.lastName,
-            roles: user.roles as any,
-          },
-          memberships as any
-        );
+        const session = normalizeAuthSession(response.data.data);
+        login(session.accessToken, session.user, session.memberships);
+        redirectByMembership(session.memberships);
+        return;
+      }
 
-        // Redirect based on active role
-        if (memberships.length > 0) {
-          const firstRole = memberships[0].role;
-          if (firstRole === 'ROLE_COMPANY_OWNER') navigate('/owner/dashboard');
-          else if (firstRole === 'ROLE_HR_MANAGER') navigate('/hr/dashboard');
-          else if (firstRole === 'ROLE_PROJECT_MANAGER') navigate('/manager/dashboard');
-          else navigate('/employee/dashboard');
-        } else {
-          navigate('/select-organization');
+      throw new Error(response.data.message || 'Unable to sign in.');
+    } catch (err: unknown) {
+      if (isBackendUnavailableError(err)) {
+        try {
+          const session = loginLocalWorkspace(data);
+          login(session.accessToken, session.user, session.memberships);
+          redirectByMembership(session.memberships);
+          return;
+        } catch (localErr: unknown) {
+          const localMsg =
+            localErr instanceof Error ? localErr.message : 'Invalid email or password.';
+          setErrorMessage(localMsg);
+          return;
         }
       }
-    } catch (err: any) {
-      const msg = err.response?.data?.message || 'Invalid email or password. Please try again.';
-      setErrorMessage(msg);
+
+      const apiMsg = (err as { response?: { data?: { message?: string } } })?.response?.data
+        ?.message;
+      const fallbackMsg =
+        err instanceof Error ? err.message : 'Invalid email or password. Please try again.';
+      setErrorMessage(apiMsg || fallbackMsg);
     }
+  };
+
+  const handleQuickDemoSignIn = (email: string) => {
+    const demoAccount = SEEDED_DEMO_USERS.find((u) => u.user.email === email);
+    if (!demoAccount) return;
+    login(`ws_demo_${demoAccount.user.id}`, demoAccount.user, demoAccount.memberships);
+    redirectByMembership(demoAccount.memberships);
   };
 
   return (
@@ -151,6 +169,42 @@ export const LoginPage: React.FC = () => {
         <Link to="/register" className="text-teal-600 font-semibold hover:text-teal-700">
           Create one now
         </Link>
+      </div>
+
+      <div className="mt-5 pt-4 border-t border-slate-100">
+        <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 text-center mb-2.5">
+          Instant Portal Preview
+        </p>
+        <div className="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            onClick={() => handleQuickDemoSignIn('owner@worksphere.app')}
+            className="px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200 text-slate-700 hover:bg-teal-50 hover:border-teal-300 hover:text-teal-800 transition-colors"
+          >
+            Company Owner
+          </button>
+          <button
+            type="button"
+            onClick={() => handleQuickDemoSignIn('hr@worksphere.app')}
+            className="px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200 text-slate-700 hover:bg-teal-50 hover:border-teal-300 hover:text-teal-800 transition-colors"
+          >
+            HR Manager
+          </button>
+          <button
+            type="button"
+            onClick={() => handleQuickDemoSignIn('manager@worksphere.app')}
+            className="px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200 text-slate-700 hover:bg-teal-50 hover:border-teal-300 hover:text-teal-800 transition-colors"
+          >
+            Project Manager
+          </button>
+          <button
+            type="button"
+            onClick={() => handleQuickDemoSignIn('employee@worksphere.app')}
+            className="px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200 text-slate-700 hover:bg-teal-50 hover:border-teal-300 hover:text-teal-800 transition-colors"
+          >
+            Employee
+          </button>
+        </div>
       </div>
     </div>
   );

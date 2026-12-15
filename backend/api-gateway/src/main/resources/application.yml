@@ -19,7 +19,8 @@ spring:
             allowedOriginPatterns:
               - "http://localhost:*"
               - "https://*.netlify.app"
-              - "${FRONTEND_URL:https://worksphere-engine.netlify.app}"
+              - "https://*.vercel.app"
+              - "${FRONTEND_URL:https://worksphere-engine.vercel.app}"
             allowedMethods:
               - GET
               - POST

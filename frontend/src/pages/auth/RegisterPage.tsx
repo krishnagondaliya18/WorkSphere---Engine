@@ -5,6 +5,12 @@ import { z } from 'zod';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/shared/hooks/useAuth';
 import { gatewayClient } from '@/shared/api/gatewayClient';
+import {
+  isBackendUnavailableError,
+  isValidApiResponse,
+  normalizeAuthSession,
+  registerLocalWorkspace,
+} from '@/shared/api/localAuthFallback';
 import type { ApiResponse } from '@/shared/api/types';
 import { Building2, User, Mail, Lock, AlertCircle, Loader2 } from 'lucide-react';
 
@@ -34,42 +40,46 @@ export const RegisterPage: React.FC = () => {
   const onSubmit = async (data: RegisterFormData) => {
     setErrorMessage(null);
     try {
-      const response = await gatewayClient.post<
-        ApiResponse<{
-          accessToken: string;
-          user: {
-            id: string;
-            email: string;
-            firstName: string;
-            lastName: string;
-            roles: string[];
-          };
-          organization: {
-            id: string;
-            name: string;
-            slug: string;
-          };
-        }>
-      >('/auth/register', data);
+      const response = await gatewayClient.post<ApiResponse<Record<string, unknown>>>(
+        '/auth/register',
+        data
+      );
+
+      if (!isValidApiResponse(response.data)) {
+        const session = registerLocalWorkspace(data);
+        login(session.accessToken, session.user, session.memberships);
+        navigate('/owner/dashboard');
+        return;
+      }
 
       if (response.data.success && response.data.data) {
-        const { accessToken, user, organization } = response.data.data;
-        const memberships = [
-          {
-            organizationId: organization.id,
-            organizationName: organization.name,
-            slug: organization.slug,
-            role: 'ROLE_COMPANY_OWNER' as const,
-            isActive: true,
-          },
-        ];
-
-        login(accessToken, user as any, memberships);
+        const session = normalizeAuthSession(response.data.data, data.organizationName);
+        login(session.accessToken, session.user, session.memberships);
         navigate('/owner/dashboard');
+        return;
       }
-    } catch (err: any) {
-      const msg = err.response?.data?.message || 'Registration failed. Email may already be registered.';
-      setErrorMessage(msg);
+
+      throw new Error(response.data.message || 'Unable to complete registration.');
+    } catch (err: unknown) {
+      if (isBackendUnavailableError(err)) {
+        try {
+          const session = registerLocalWorkspace(data);
+          login(session.accessToken, session.user, session.memberships);
+          navigate('/owner/dashboard');
+          return;
+        } catch (localErr: unknown) {
+          const localMsg =
+            localErr instanceof Error ? localErr.message : 'Unable to register workspace.';
+          setErrorMessage(localMsg);
+          return;
+        }
+      }
+
+      const apiMsg = (err as { response?: { data?: { message?: string } } })?.response?.data
+        ?.message;
+      const fallbackMsg =
+        err instanceof Error ? err.message : 'Registration failed. Please check your details.';
+      setErrorMessage(apiMsg || fallbackMsg);
     }
   };
 
