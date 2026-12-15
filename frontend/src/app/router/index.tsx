@@ -17,6 +17,7 @@ import { RoleGuard } from '@/shared/components/guard/RoleGuard';
 // Public & Auth Pages
 import { LandingPage } from '@/pages/public/LandingPage';
 import { CareersPage } from '@/pages/public/CareersPage';
+import { ProfilesPage } from '@/pages/public/ProfilesPage';
 import { NotFoundPage } from '@/pages/public/NotFoundPage';
 import { LoginPage } from '@/pages/auth/LoginPage';
 import { RegisterPage } from '@/pages/auth/RegisterPage';
@@ -87,6 +88,7 @@ export const router = createBrowserRouter([
     children: [
       { index: true, element: <LandingPage /> },
       { path: 'careers', element: <CareersPage /> },
+      { path: 'profiles', element: <ProfilesPage /> },
       { path: '404', element: <NotFoundPage /> },
     ],
   },

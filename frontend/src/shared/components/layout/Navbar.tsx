@@ -103,6 +103,12 @@ export const Navbar: React.FC<NavbarProps> = ({ portalTitle, onMenuToggle }) => 
         >
           Careers Site
         </Link>
+        <Link
+          to="/profiles"
+          className="hidden md:inline-flex items-center px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:text-teal-700 hover:bg-teal-50 rounded-md transition-colors"
+        >
+          Talent Profiles
+        </Link>
 
         {/* Organization Switcher */}
         {memberships && memberships.length > 0 && (

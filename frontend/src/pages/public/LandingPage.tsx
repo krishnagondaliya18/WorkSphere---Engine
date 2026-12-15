@@ -46,7 +46,13 @@ export const LandingPage: React.FC = () => {
               to="/careers"
               className="w-full sm:w-auto px-6 sm:px-8 py-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm sm:text-base transition-colors text-center"
             >
-              Student Careers &amp; Jobs
+              Student Careers (130+ Jobs)
+            </Link>
+            <Link
+              to="/profiles"
+              className="w-full sm:w-auto px-6 sm:px-8 py-3.5 rounded-xl bg-teal-50 border border-teal-200 text-teal-800 hover:bg-teal-100 font-semibold text-sm sm:text-base transition-colors text-center"
+            >
+              Talent Profiles
             </Link>
           </div>
         </div>

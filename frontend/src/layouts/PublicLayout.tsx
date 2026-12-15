@@ -26,6 +26,9 @@ export const PublicLayout: React.FC = () => {
             <Link to="/careers" className="text-sm font-medium text-slate-600 hover:text-teal-600 transition-colors">
               Careers Portal
             </Link>
+            <Link to="/profiles" className="text-sm font-medium text-slate-600 hover:text-teal-600 transition-colors">
+              Talent Network
+            </Link>
             <Link to="/login" className="text-sm font-medium text-slate-700 hover:text-slate-900 transition-colors">
               Sign In
             </Link>
@@ -66,6 +69,13 @@ export const PublicLayout: React.FC = () => {
               className="block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100"
             >
               Careers Portal
+            </Link>
+            <Link
+              to="/profiles"
+              onClick={() => setMobileMenuOpen(false)}
+              className="block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100"
+            >
+              Talent Network (Profiles)
             </Link>
             <Link
               to="/login"

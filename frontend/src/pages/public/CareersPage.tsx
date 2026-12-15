@@ -27,8 +27,10 @@ export const CareersPage: React.FC = () => {
   const navigate = useNavigate();
 
   const [searchQuery, setSearchQuery] = useState('');
+  const [selectedCompany, setSelectedCompany] = useState<string>('ALL');
   const [selectedType, setSelectedType] = useState<string>('ALL');
   const [selectedMode, setSelectedMode] = useState<string>('ALL');
+  const [visibleCount, setVisibleCount] = useState<number>(12);
   const [selectedJob, setSelectedJob] = useState<JobPostingRecord | null>(null);
   const [authModalMode, setAuthModalMode] = useState<'login' | 'register' | null>(null);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
@@ -64,6 +66,11 @@ export const CareersPage: React.FC = () => {
   const [coverLetter, setCoverLetter] = useState('');
   const [applyError, setApplyError] = useState<string | null>(null);
 
+  const companiesList = useMemo(() => {
+    const names = Array.from(new Set(state.jobs.filter((j) => j.isOpen).map((j) => j.organizationName)));
+    return names.sort();
+  }, [state.jobs]);
+
   const openJobs = useMemo(() => {
     const allowedOrgIds = new Set(
       state.organizations.filter((o) => o.allowPublicCareers).map((o) => o.id)
@@ -71,6 +78,7 @@ export const CareersPage: React.FC = () => {
     return state.jobs.filter((job) => {
       if (!job.isOpen) return false;
       if (allowedOrgIds.size > 0 && !allowedOrgIds.has(job.organizationId)) return false;
+      if (selectedCompany !== 'ALL' && job.organizationName !== selectedCompany) return false;
       if (selectedType !== 'ALL' && job.employmentType !== selectedType) return false;
       if (selectedMode !== 'ALL' && job.workMode !== selectedMode) return false;
       if (searchQuery.trim()) {
@@ -85,7 +93,9 @@ export const CareersPage: React.FC = () => {
       }
       return true;
     });
-  }, [state.jobs, state.organizations, selectedType, selectedMode, searchQuery]);
+  }, [state.jobs, state.organizations, selectedCompany, selectedType, selectedMode, searchQuery]);
+
+  const displayedJobs = openJobs.slice(0, visibleCount);
 
   const showToast = (msg: string) => {
     setToastMsg(msg);
@@ -295,21 +305,43 @@ export const CareersPage: React.FC = () => {
           </div>
 
           {/* Search & Filters */}
-          <div className="mt-8 bg-white rounded-2xl p-3 sm:p-4 shadow-xl grid grid-cols-1 md:grid-cols-4 gap-3 text-slate-800">
+          <div className="mt-8 bg-white rounded-2xl p-3 sm:p-4 shadow-xl grid grid-cols-1 md:grid-cols-5 gap-3 text-slate-800">
             <div className="md:col-span-2 relative">
               <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
               <input
                 type="text"
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search role, skill (Java, React, Python), or company..."
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  setVisibleCount(12);
+                }}
+                placeholder="Search role, skill (Java, React, Python), or city..."
                 className="w-full pl-10 pr-4 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500"
               />
             </div>
 
             <select
+              value={selectedCompany}
+              onChange={(e) => {
+                setSelectedCompany(e.target.value);
+                setVisibleCount(12);
+              }}
+              className="px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-teal-500"
+            >
+              <option value="ALL">All Companies ({companiesList.length})</option>
+              {companiesList.map((name) => (
+                <option key={name} value={name}>
+                  {name}
+                </option>
+              ))}
+            </select>
+
+            <select
               value={selectedType}
-              onChange={(e) => setSelectedType(e.target.value)}
+              onChange={(e) => {
+                setSelectedType(e.target.value);
+                setVisibleCount(12);
+              }}
               className="px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-teal-500"
             >
               <option value="ALL">All Job Types</option>
@@ -320,7 +352,10 @@ export const CareersPage: React.FC = () => {
 
             <select
               value={selectedMode}
-              onChange={(e) => setSelectedMode(e.target.value)}
+              onChange={(e) => {
+                setSelectedMode(e.target.value);
+                setVisibleCount(12);
+              }}
               className="px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-teal-500"
             >
               <option value="ALL">All Work Modes</option>
@@ -336,14 +371,13 @@ export const CareersPage: React.FC = () => {
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-6">
           <h2 className="text-xl font-bold text-slate-900">
-            Open Positions ({openJobs.length})
+            Showing {displayedJobs.length} of {openJobs.length} Open Positions ({companiesList.length} Companies)
           </h2>
           <p className="text-xs text-slate-500">
-            Hiring for your company?{' '}
-            <Link to="/register" className="text-teal-600 font-semibold hover:underline">
-              Create a company workspace
-            </Link>{' '}
-            and post jobs from the HR Portal.
+            Looking to connect with recruiters?{' '}
+            <Link to="/profiles" className="text-teal-600 font-semibold hover:underline">
+              Explore Talent &amp; Recruiter Profiles
+            </Link>
           </p>
         </div>
 
@@ -356,8 +390,9 @@ export const CareersPage: React.FC = () => {
             </p>
           </div>
         ) : (
+          <>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {openJobs.map((job) => {
+            {displayedJobs.map((job) => {
               const hasApplied =
                 user &&
                 state.applications.some(
@@ -445,6 +480,18 @@ export const CareersPage: React.FC = () => {
               );
             })}
           </div>
+          {displayedJobs.length < openJobs.length && (
+            <div className="mt-8 text-center">
+              <button
+                type="button"
+                onClick={() => setVisibleCount((prev) => prev + 18)}
+                className="px-6 py-3 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 font-bold text-sm shadow-sm transition-colors"
+              >
+                Load More Jobs ({openJobs.length - displayedJobs.length} remaining)
+              </button>
+            </div>
+          )}
+          </>
         )}
       </section>
 

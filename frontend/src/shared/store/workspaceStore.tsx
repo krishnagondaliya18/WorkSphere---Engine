@@ -39,6 +39,16 @@ function uid(prefix: string): string {
   return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
 }
 
+function mergeMissingById<T extends { id: string }>(
+  existing: T[] | undefined,
+  seeded: T[]
+): T[] {
+  const list = Array.isArray(existing) ? existing : [];
+  const seen = new Set(list.map((item) => item.id));
+  const additions = seeded.filter((item) => !seen.has(item.id));
+  return [...list, ...additions];
+}
+
 function loadInitialState(): WorkspaceStoreState {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -48,6 +58,18 @@ function loadInitialState(): WorkspaceStoreState {
         return {
           ...INITIAL_WORKSPACE_STATE,
           ...parsed,
+          organizations: mergeMissingById(
+            parsed.organizations,
+            INITIAL_WORKSPACE_STATE.organizations
+          ),
+          jobs: mergeMissingById(parsed.jobs, INITIAL_WORKSPACE_STATE.jobs),
+          publicProfiles: mergeMissingById(
+            parsed.publicProfiles,
+            INITIAL_WORKSPACE_STATE.publicProfiles
+          ),
+          connectedProfileIds: Array.isArray(parsed.connectedProfileIds)
+            ? parsed.connectedProfileIds
+            : INITIAL_WORKSPACE_STATE.connectedProfileIds,
         };
       }
     }
@@ -193,6 +215,7 @@ interface WorkspaceContextValue {
   }) => WorkforceMember;
   markNotificationRead: (id: string) => void;
   markAllNotificationsRead: (userId: string) => void;
+  toggleConnectProfile: (profileId: string) => void;
 }
 
 const WorkspaceContext = createContext<WorkspaceContextValue | undefined>(undefined);
@@ -711,6 +734,7 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ chi
             role: updates.role,
             organizationId: target.organizationId,
             organizationName: org?.name,
+            replaceRole: true,
           });
         }
         return {
@@ -1140,6 +1164,37 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       const exists = prev.candidateProfiles.some(
         (c) => c.id === profile.id || c.email.toLowerCase() === profile.email.toLowerCase()
       );
+      const pubExists = prev.publicProfiles.some(
+        (p) => p.id === profile.id || p.email.toLowerCase() === profile.email.toLowerCase()
+      );
+      const updatedPublicEntry = {
+        id: profile.id,
+        firstName: profile.firstName,
+        lastName: profile.lastName,
+        email: profile.email,
+        headline: `${profile.degree || 'Student / Candidate'} at ${profile.college || 'University'} • Open to Work`,
+        category: 'STUDENT' as const,
+        currentCompanyOrCollege: profile.college || 'Candidate',
+        location: 'India',
+        badge: 'OPEN_TO_WORK' as const,
+        about:
+          profile.bio ||
+          `${profile.firstName} ${profile.lastName} is actively exploring internships and software roles.`,
+        skills: profile.skills,
+        experience: [],
+        education: profile.college
+          ? [
+              {
+                degree: profile.degree || 'Degree',
+                institution: profile.college,
+                year: profile.graduationYear || '2027',
+              },
+            ]
+          : [],
+        portfolioUrl: profile.resumeUrl,
+        connectionsCount: 25,
+      };
+
       return {
         ...prev,
         candidateProfiles: exists
@@ -1149,6 +1204,13 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ chi
                 : c
             )
           : [profile, ...prev.candidateProfiles],
+        publicProfiles: pubExists
+          ? prev.publicProfiles.map((p) =>
+              p.id === profile.id || p.email.toLowerCase() === profile.email.toLowerCase()
+                ? { ...p, ...updatedPublicEntry, connectionsCount: p.connectionsCount }
+                : p
+            )
+          : [updatedPublicEntry, ...prev.publicProfiles],
       };
     });
   }, []);
@@ -1478,6 +1540,29 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     }));
   }, []);
 
+  const toggleConnectProfile = useCallback((profileId: string) => {
+    setState((prev) => {
+      const isConnected = prev.connectedProfileIds.includes(profileId);
+      return {
+        ...prev,
+        connectedProfileIds: isConnected
+          ? prev.connectedProfileIds.filter((id) => id !== profileId)
+          : [...prev.connectedProfileIds, profileId],
+        publicProfiles: prev.publicProfiles.map((p) =>
+          p.id === profileId
+            ? {
+                ...p,
+                connectionsCount: Math.max(
+                  0,
+                  p.connectionsCount + (isConnected ? -1 : 1)
+                ),
+              }
+            : p
+        ),
+      };
+    });
+  }, []);
+
   return (
     <WorkspaceContext.Provider
       value={{
@@ -1509,6 +1594,7 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         hireApplicantAsEmployee,
         markNotificationRead,
         markAllNotificationsRead,
+        toggleConnectProfile,
       }}
     >
       {children}

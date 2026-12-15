@@ -18,6 +18,7 @@ const hrNavItems: NavItem[] = [
   { label: 'Designations', to: '/hr/designations', icon: BadgeCheck },
   { label: 'Job Postings', to: '/hr/recruitment/jobs', icon: UserPlus },
   { label: 'Candidate Pipeline', to: '/hr/recruitment/candidates', icon: FileSpreadsheet },
+  { label: 'Talent Network (Profiles)', to: '/profiles', icon: Users },
   { label: 'Attendance & Leaves', to: '/hr/attendance', icon: CalendarDays },
   { label: 'HR Configuration', to: '/hr/settings', icon: Settings2 },
 ];

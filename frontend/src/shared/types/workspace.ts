@@ -224,6 +224,40 @@ export interface AuditLogRecord {
   createdAt: string;
 }
 
+export type ProfileBadgeType = 'OPEN_TO_WORK' | 'HIRING' | 'MENTOR' | 'VERIFIED';
+
+export interface ProfileExperienceItem {
+  title: string;
+  company: string;
+  duration: string;
+  description: string;
+}
+
+export interface ProfileEducationItem {
+  degree: string;
+  institution: string;
+  year: string;
+}
+
+export interface PublicProfileRecord {
+  id: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  headline: string;
+  category: 'STUDENT' | 'DEVELOPER' | 'HR_RECRUITER' | 'MANAGER';
+  currentCompanyOrCollege: string;
+  location: string;
+  badge: ProfileBadgeType;
+  about: string;
+  skills: string[];
+  experience: ProfileExperienceItem[];
+  education: ProfileEducationItem[];
+  portfolioUrl?: string;
+  githubUrl?: string;
+  connectionsCount: number;
+}
+
 export interface WorkspaceStoreState {
   organizations: OrganizationRecord[];
   departments: DepartmentRecord[];
@@ -234,6 +268,8 @@ export interface WorkspaceStoreState {
   workRequests: WorkRequestRecord[];
   jobs: JobPostingRecord[];
   candidateProfiles: CandidateProfileRecord[];
+  publicProfiles: PublicProfileRecord[];
+  connectedProfileIds: string[];
   applications: JobApplicationRecord[];
   interviews: InterviewRecord[];
   messages: ConversationMessage[];

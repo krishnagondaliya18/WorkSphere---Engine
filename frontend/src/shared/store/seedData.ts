@@ -1,5 +1,10 @@
 import type { WorkspaceStoreState } from '@/shared/types/workspace';
 import { SEEDED_DEMO_ORG_ID } from '@/shared/api/localAuthFallback';
+import {
+  EXTRA_JOBS,
+  EXTRA_ORGANIZATIONS,
+  SEEDED_PUBLIC_PROFILES,
+} from './seedCatalog';
 
 const todayIso = new Date().toISOString().split('T')[0];
 
@@ -20,6 +25,7 @@ export const INITIAL_WORKSPACE_STATE: WorkspaceStoreState = {
       autoApproveExtensions: false,
       createdAt: '2026-08-01T09:00:00Z',
     },
+    ...EXTRA_ORGANIZATIONS,
   ],
   departments: [
     {
@@ -280,7 +286,10 @@ export const INITIAL_WORKSPACE_STATE: WorkspaceStoreState = {
       postedById: 'usr-hr-002',
       createdAt: '2026-12-06T12:00:00Z',
     },
+    ...EXTRA_JOBS,
   ],
+  publicProfiles: SEEDED_PUBLIC_PROFILES,
+  connectedProfileIds: ['prof-002', 'prof-003'],
   candidateProfiles: [
     {
       id: 'usr-cand-005',

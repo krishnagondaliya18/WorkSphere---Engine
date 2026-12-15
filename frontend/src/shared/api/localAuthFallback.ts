@@ -156,6 +156,7 @@ export function upsertLocalUserAccount(params: {
   role: UserRole;
   organizationId?: string;
   organizationName?: string;
+  replaceRole?: boolean;
 }): void {
   const normalizedEmail = params.email.trim().toLowerCase();
   const accounts = loadStoredAccounts();
@@ -176,7 +177,9 @@ export function upsertLocalUserAccount(params: {
 
   if (existingIdx >= 0) {
     const existing = accounts[existingIdx];
-    const updatedRoles = Array.from(new Set([...existing.user.roles, params.role]));
+    const updatedRoles = params.replaceRole
+      ? [params.role]
+      : Array.from(new Set([...existing.user.roles, params.role]));
     const updatedMemberships = membership
       ? [
           ...existing.memberships.filter(
@@ -248,6 +251,55 @@ export function registerLocalWorkspace(data: {
       organizationName: orgName,
       slug: slugifyOrganization(orgName),
       role: 'ROLE_COMPANY_OWNER',
+      isActive: true,
+    },
+  ];
+
+  accounts.push({
+    user,
+    password: data.password,
+    memberships,
+  });
+  saveStoredAccounts(accounts);
+
+  return {
+    accessToken: `ws_local_${generateId()}`,
+    user,
+    memberships,
+  };
+}
+
+export function registerLocalTeamMember(data: {
+  firstName: string;
+  lastName: string;
+  email: string;
+  password: string;
+  role: UserRole;
+  organizationId: string;
+  organizationName: string;
+}): AuthSessionPayload {
+  const normalizedEmail = data.email.trim().toLowerCase();
+  const accounts = loadStoredAccounts();
+
+  if (accounts.some((acc) => acc.user.email.toLowerCase() === normalizedEmail)) {
+    throw new Error(`An account with email ${normalizedEmail} already exists. Please sign in.`);
+  }
+
+  const user: UserProfile = {
+    id: generateId(),
+    email: normalizedEmail,
+    firstName: data.firstName.trim(),
+    lastName: data.lastName.trim(),
+    activeOrganizationId: data.organizationId,
+    roles: [data.role],
+  };
+
+  const memberships: OrganizationMembership[] = [
+    {
+      organizationId: data.organizationId,
+      organizationName: data.organizationName,
+      slug: slugifyOrganization(data.organizationName),
+      role: data.role,
       isActive: true,
     },
   ];
