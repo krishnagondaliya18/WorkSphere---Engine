@@ -92,7 +92,7 @@ export const FeedPage: React.FC = () => {
           <p className="text-xs text-slate-500">{headline}</p>
           <Link to={homePathFor(user, activeOrganization)}
             className="mt-3 block text-center text-xs font-bold text-teal-700 bg-teal-50 rounded-lg py-2 hover:bg-teal-100">
-            {user ? 'Go to My Work' : 'Sign in'}
+            {user ? 'My jobs dashboard' : 'Sign in'}
           </Link>
         </div>
       </aside>

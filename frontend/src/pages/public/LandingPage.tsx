@@ -7,10 +7,10 @@ const card = 'bg-white rounded-2xl border border-slate-200/80 shadow-sm';
 
 const journey = [
   ['Build your profile', 'Add skills, education and projects.'],
-  ['Apply to jobs', 'Search roles and apply in one step.'],
-  ['Interview', 'HR shortlists and schedules your interview.'],
-  ['Join the company', 'HR hires you into the company workspace.'],
-  ['Do the work', 'Get tasks, send daily reports, get feedback.'],
+  ['Grow your network', 'Connect with people and share updates.'],
+  ['Search jobs', 'Filter by skill and location, save what you like.'],
+  ['Apply', 'Apply in one step and track the status.'],
+  ['Interview & offer', 'Recruiters shortlist, message and schedule.'],
 ];
 
 export const LandingPage: React.FC = () => {
@@ -41,9 +41,9 @@ export const LandingPage: React.FC = () => {
   return (
     <div>
       <section className="bg-gradient-to-br from-teal-800 via-teal-700 to-violet-700 text-white px-4 py-16 sm:py-24 text-center">
-        <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight">Find your job. Then do your work here.</h1>
+        <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight">Find your job. Grow your network.</h1>
         <p className="mt-4 text-teal-100 max-w-2xl mx-auto">
-          Jobs, professional network and company workspace in one place.
+          Jobs and a professional network in one place.
         </p>
         <form onSubmit={search} className="mt-8 max-w-3xl mx-auto bg-white rounded-2xl p-2 flex flex-col sm:flex-row gap-2 shadow-xl text-slate-800">
           <label className="flex-1 flex items-center gap-2 px-3">
@@ -102,7 +102,7 @@ export const LandingPage: React.FC = () => {
         </section>
 
         <section>
-          <h2 className="text-2xl font-extrabold text-slate-900">From application to daily work</h2>
+          <h2 className="text-2xl font-extrabold text-slate-900">How it works</h2>
           <ol className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
             {journey.map(([title, text], i) => (
               <li key={title} className={`${card} p-4`}>
@@ -114,7 +114,7 @@ export const LandingPage: React.FC = () => {
           </ol>
           <div className="mt-8 flex flex-wrap gap-3 justify-center">
             <Link to="/login" className="bg-teal-600 text-white font-bold text-sm rounded-xl px-6 py-3">Sign in</Link>
-            <Link to="/register" className="border border-slate-300 bg-white font-bold text-sm rounded-xl px-6 py-3">Register your company</Link>
+            <Link to="/register" className="border border-slate-300 bg-white font-bold text-sm rounded-xl px-6 py-3">Hiring? Post a job</Link>
           </div>
         </section>
       </div>

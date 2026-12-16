@@ -3,12 +3,8 @@ import { createBrowserRouter, Navigate } from 'react-router-dom';
 // Layouts
 import { PublicLayout } from '@/layouts/PublicLayout';
 import { AuthLayout } from '@/layouts/AuthLayout';
-import { OwnerLayout } from '@/layouts/OwnerLayout';
-import { HRLayout } from '@/layouts/HRLayout';
-import { ManagerLayout } from '@/layouts/ManagerLayout';
-import { EmployeeLayout } from '@/layouts/EmployeeLayout';
 import { CandidateLayout } from '@/layouts/CandidateLayout';
-import { PlatformAdminLayout } from '@/layouts/PlatformAdminLayout';
+import { RecruiterLayout } from '@/layouts/RecruiterLayout';
 
 // Guards
 import { ProtectedRoute } from '@/shared/components/guard/ProtectedRoute';
@@ -21,55 +17,10 @@ import { ProfilesPage } from '@/pages/public/ProfilesPage';
 import { NotFoundPage } from '@/pages/public/NotFoundPage';
 import { LoginPage } from '@/pages/auth/LoginPage';
 import { RegisterPage } from '@/pages/auth/RegisterPage';
-import { SelectOrganizationPage } from '@/pages/auth/SelectOrganizationPage';
 
 import { FeedPage } from '@/pages/feed/FeedPage';
 
-// Owner Pages
-import { OwnerDashboardPage } from '@/pages/owner/OwnerDashboardPage';
-import {
-  OwnerOrganizationPage,
-  OwnerDepartmentsPage,
-  OwnerMembersPage,
-  OwnerProjectsPage,
-  OwnerAnalyticsPage,
-  OwnerAuditLogsPage,
-  OwnerSettingsPage,
-} from '@/pages/owner/OwnerWorkspacePages';
-
-// HR Pages
-import { HRDashboardPage } from '@/pages/hr/HRDashboardPage';
-import {
-  HREmployeesPage,
-  HRDepartmentsPage,
-  HRDesignationsPage,
-  HRJobsPage,
-  HRCandidatesPage,
-  HRAttendancePage,
-  HRSettingsPage,
-} from '@/pages/hr/HRWorkspacePages';
-
-// Manager (Senior) Pages
-import { ManagerDashboardPage } from '@/pages/manager/ManagerDashboardPage';
-import {
-  ManagerProjectsPage,
-  ManagerTasksPage,
-  ManagerWorkReportsPage,
-  ManagerRequestsPage,
-  ManagerTeamPage,
-  ManagerSchedulesPage,
-} from '@/pages/manager/ManagerWorkspacePages';
-
-// Employee (Junior) Pages
-import { EmployeeDashboardPage } from '@/pages/employee/EmployeeDashboardPage';
-import {
-  EmployeeTasksPage,
-  EmployeeSubmitReportPage,
-  EmployeeReportsHistoryPage,
-  EmployeeRequestsPage,
-  EmployeeProfilePage,
-  EmployeeNotificationsPage,
-} from '@/pages/employee/EmployeeWorkspacePages';
+import { RecruiterJobsPage, RecruiterApplicantsPage } from '@/pages/recruiter/RecruiterPages';
 
 // Candidate / Student Pages
 import { CandidatePortalPage } from '@/pages/candidate/CandidatePortalPage';
@@ -78,9 +29,6 @@ import {
   CandidateMessagesPage,
   CandidateProfilePage,
 } from '@/pages/candidate/CandidateWorkspacePages';
-
-// Admin Page
-import { PlatformAdminDashboardPage } from '@/pages/admin/PlatformAdminDashboardPage';
 
 export const router = createBrowserRouter([
   // Public Routes
@@ -103,114 +51,23 @@ export const router = createBrowserRouter([
     children: [
       { path: 'login', element: <LoginPage /> },
       { path: 'register', element: <RegisterPage /> },
-      {
-        path: 'select-organization',
-        element: (
-          <ProtectedRoute>
-            <SelectOrganizationPage />
-          </ProtectedRoute>
-        ),
-      },
     ],
   },
 
-  // Company Owner Routes
+  // Recruiter: post jobs and manage applicants
   {
-    path: '/owner',
-    element: (
-      <ProtectedRoute>
-        <RoleGuard allowedRoles={['ROLE_COMPANY_OWNER', 'ROLE_PLATFORM_ADMIN']}>
-          <OwnerLayout />
-        </RoleGuard>
-      </ProtectedRoute>
-    ),
-    children: [
-      { index: true, element: <Navigate to="/owner/dashboard" replace /> },
-      { path: 'dashboard', element: <OwnerDashboardPage /> },
-      { path: 'organization', element: <OwnerOrganizationPage /> },
-      { path: 'departments', element: <OwnerDepartmentsPage /> },
-      { path: 'members', element: <OwnerMembersPage /> },
-      { path: 'projects', element: <OwnerProjectsPage /> },
-      { path: 'analytics', element: <OwnerAnalyticsPage /> },
-      { path: 'audit-logs', element: <OwnerAuditLogsPage /> },
-      { path: 'settings', element: <OwnerSettingsPage /> },
-    ],
-  },
-
-  // HR Manager Routes
-  {
-    path: '/hr',
+    path: '/recruiter',
     element: (
       <ProtectedRoute>
         <RoleGuard allowedRoles={['ROLE_HR_MANAGER', 'ROLE_COMPANY_OWNER', 'ROLE_PLATFORM_ADMIN']}>
-          <HRLayout />
+          <RecruiterLayout />
         </RoleGuard>
       </ProtectedRoute>
     ),
     children: [
-      { index: true, element: <Navigate to="/hr/dashboard" replace /> },
-      { path: 'dashboard', element: <HRDashboardPage /> },
-      { path: 'employees', element: <HREmployeesPage /> },
-      { path: 'departments', element: <HRDepartmentsPage /> },
-      { path: 'designations', element: <HRDesignationsPage /> },
-      { path: 'recruitment/jobs', element: <HRJobsPage /> },
-      { path: 'recruitment/candidates', element: <HRCandidatesPage /> },
-      { path: 'attendance', element: <HRAttendancePage /> },
-      { path: 'settings', element: <HRSettingsPage /> },
-    ],
-  },
-
-  // Project Manager (Senior) Routes
-  {
-    path: '/manager',
-    element: (
-      <ProtectedRoute>
-        <RoleGuard
-          allowedRoles={['ROLE_PROJECT_MANAGER', 'ROLE_COMPANY_OWNER', 'ROLE_PLATFORM_ADMIN']}
-        >
-          <ManagerLayout />
-        </RoleGuard>
-      </ProtectedRoute>
-    ),
-    children: [
-      { index: true, element: <Navigate to="/manager/dashboard" replace /> },
-      { path: 'dashboard', element: <ManagerDashboardPage /> },
-      { path: 'projects', element: <ManagerProjectsPage /> },
-      { path: 'tasks', element: <ManagerTasksPage /> },
-      { path: 'work-reports', element: <ManagerWorkReportsPage /> },
-      { path: 'requests', element: <ManagerRequestsPage /> },
-      { path: 'team', element: <ManagerTeamPage /> },
-      { path: 'schedules', element: <ManagerSchedulesPage /> },
-    ],
-  },
-
-  // Employee (Junior) Workspace Routes
-  {
-    path: '/employee',
-    element: (
-      <ProtectedRoute>
-        <RoleGuard
-          allowedRoles={[
-            'ROLE_EMPLOYEE',
-            'ROLE_PROJECT_MANAGER',
-            'ROLE_HR_MANAGER',
-            'ROLE_COMPANY_OWNER',
-            'ROLE_PLATFORM_ADMIN',
-          ]}
-        >
-          <EmployeeLayout />
-        </RoleGuard>
-      </ProtectedRoute>
-    ),
-    children: [
-      { index: true, element: <Navigate to="/employee/dashboard" replace /> },
-      { path: 'dashboard', element: <EmployeeDashboardPage /> },
-      { path: 'tasks', element: <EmployeeTasksPage /> },
-      { path: 'submit-report', element: <EmployeeSubmitReportPage /> },
-      { path: 'reports', element: <EmployeeReportsHistoryPage /> },
-      { path: 'requests', element: <EmployeeRequestsPage /> },
-      { path: 'profile', element: <EmployeeProfilePage /> },
-      { path: 'notifications', element: <EmployeeNotificationsPage /> },
+      { index: true, element: <Navigate to="/recruiter/jobs" replace /> },
+      { path: 'jobs', element: <RecruiterJobsPage /> },
+      { path: 'applicants', element: <RecruiterApplicantsPage /> },
     ],
   },
 
@@ -219,9 +76,7 @@ export const router = createBrowserRouter([
     path: '/candidate',
     element: (
       <ProtectedRoute>
-        <RoleGuard allowedRoles={['ROLE_CANDIDATE', 'ROLE_PLATFORM_ADMIN']}>
-          <CandidateLayout />
-        </RoleGuard>
+        <CandidateLayout />
       </ProtectedRoute>
     ),
     children: [
@@ -233,26 +88,11 @@ export const router = createBrowserRouter([
     ],
   },
 
-  // Platform Admin Routes
-  {
-    path: '/admin',
-    element: (
-      <ProtectedRoute>
-        <RoleGuard allowedRoles={['ROLE_PLATFORM_ADMIN']}>
-          <PlatformAdminLayout />
-        </RoleGuard>
-      </ProtectedRoute>
-    ),
-    children: [
-      { index: true, element: <Navigate to="/admin/dashboard" replace /> },
-      { path: 'dashboard', element: <PlatformAdminDashboardPage /> },
-      { path: 'organizations', element: <PlatformAdminDashboardPage /> },
-      { path: 'services', element: <PlatformAdminDashboardPage /> },
-      { path: 'kafka', element: <PlatformAdminDashboardPage /> },
-      { path: 'databases', element: <PlatformAdminDashboardPage /> },
-      { path: 'audit', element: <PlatformAdminDashboardPage /> },
-    ],
-  },
+  // Links from the earlier company-workspace version
+  { path: '/owner/*', element: <Navigate to="/recruiter/jobs" replace /> },
+  { path: '/hr/*', element: <Navigate to="/recruiter/applicants" replace /> },
+  { path: '/manager/*', element: <Navigate to="/feed" replace /> },
+  { path: '/employee/*', element: <Navigate to="/feed" replace /> },
 
   // Fallback Catch-all
   {

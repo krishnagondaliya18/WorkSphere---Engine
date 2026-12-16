@@ -17,142 +17,15 @@ import {
   Plus,
   Send,
   Trash2,
-  UserCheck,
   Video,
   X,
   ExternalLink,
   CheckCircle2,
 } from 'lucide-react';
-import { OwnerDepartmentsPage, OwnerMembersPage, OwnerSettingsPage } from '@/pages/owner/OwnerWorkspacePages';
-
-export const HREmployeesPage = OwnerMembersPage;
-export const HRDepartmentsPage = OwnerDepartmentsPage;
-export const HRSettingsPage = OwnerSettingsPage;
-
 /* -------------------------------------------------------------------------- */
-/* HR DESIGNATIONS PAGE                                                       */
+/* JOB POSTINGS PAGE (Synced to Public /careers Portal)                    */
 /* -------------------------------------------------------------------------- */
-export const HRDesignationsPage: React.FC = () => {
-  const { activeOrganization } = useAuth();
-  const { state } = useWorkspace();
-  const orgId = activeOrganization?.organizationId || '';
-  const members = state.members.filter((m) => m.organizationId === orgId);
-
-  const designationMap = new Map<string, number>();
-  members.forEach((m) => {
-    designationMap.set(m.designation, (designationMap.get(m.designation) || 0) + 1);
-  });
-
-  return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900">Designations &amp; Role Grades</h1>
-        <p className="text-sm text-slate-500">
-          Active job titles across your organization directory.
-        </p>
-      </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        {Array.from(designationMap.entries()).map(([title, count]) => (
-          <div key={title} className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-            <div className="text-sm font-bold text-slate-900">{title}</div>
-            <div className="text-xs text-teal-700 font-semibold mt-1">
-              {count} team member{count !== 1 ? 's' : ''}
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-};
-
-/* -------------------------------------------------------------------------- */
-/* HR ATTENDANCE & LEAVE APPROVALS PAGE                                       */
-/* -------------------------------------------------------------------------- */
-export const HRAttendancePage: React.FC = () => {
-  const { activeOrganization } = useAuth();
-  const { state, reviewWorkRequest } = useWorkspace();
-  const orgId = activeOrganization?.organizationId || '';
-
-  const members = state.members.filter((m) => m.organizationId === orgId);
-  const leaveRequests = state.workRequests.filter(
-    (r) => r.organizationId === orgId && r.type === 'LEAVE_REQUEST'
-  );
-
-  return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900">Attendance &amp; Leave Approvals</h1>
-        <p className="text-sm text-slate-500">
-          Review employee leave requests and track team availability.
-        </p>
-      </div>
-
-      <div className="bg-white rounded-xl border border-slate-200 shadow-sm divide-y divide-slate-100">
-        {leaveRequests.length === 0 ? (
-          <div className="p-10 text-center text-sm text-slate-400">
-            No leave requests submitted yet.
-          </div>
-        ) : (
-          leaveRequests.map((req) => {
-            const emp = members.find((m) => m.id === req.requesterId);
-            return (
-              <div
-                key={req.id}
-                className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-              >
-                <div>
-                  <div className="text-sm font-bold text-slate-900">
-                    {req.title}{' '}
-                    <span className="text-xs font-normal text-slate-500">
-                      ({emp ? `${emp.firstName} ${emp.lastName}` : 'Employee'})
-                    </span>
-                  </div>
-                  <p className="text-xs text-slate-600 mt-1">{req.reason}</p>
-                  {req.requestedDate && (
-                    <div className="text-[11px] text-teal-700 font-semibold mt-1">
-                      Requested Date: {req.requestedDate}
-                    </div>
-                  )}
-                </div>
-                <div className="flex items-center gap-2 shrink-0">
-                  {req.status === 'PENDING' ? (
-                    <>
-                      <button
-                        type="button"
-                        onClick={() => reviewWorkRequest(req.id, 'APPROVED', 'Approved by HR')}
-                        className="px-3 py-1.5 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg"
-                      >
-                        Approve
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          reviewWorkRequest(req.id, 'REJECTED', 'Unable to approve on this date')
-                        }
-                        className="px-3 py-1.5 text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-lg"
-                      >
-                        Reject
-                      </button>
-                    </>
-                  ) : (
-                    <span className="px-2.5 py-1 text-xs font-bold rounded-full bg-slate-100 text-slate-700">
-                      {req.status}
-                    </span>
-                  )}
-                </div>
-              </div>
-            );
-          })
-        )}
-      </div>
-    </div>
-  );
-};
-
-/* -------------------------------------------------------------------------- */
-/* HR JOB POSTINGS PAGE (Synced to Public /careers Portal)                    */
-/* -------------------------------------------------------------------------- */
-export const HRJobsPage: React.FC = () => {
+export const RecruiterJobsPage: React.FC = () => {
   const { user, activeOrganization } = useAuth();
   const { state, addJobPosting, toggleJobStatus, deleteJobPosting } = useWorkspace();
 
@@ -407,29 +280,25 @@ export const HRJobsPage: React.FC = () => {
 };
 
 /* -------------------------------------------------------------------------- */
-/* HR CANDIDATE PIPELINE, VIRTUAL INTERVIEW SCHEDULING, MAIL & LIVE CHAT      */
+/* APPLICANT PIPELINE, VIRTUAL INTERVIEW SCHEDULING, MAIL & LIVE CHAT      */
 /* -------------------------------------------------------------------------- */
-export const HRCandidatesPage: React.FC = () => {
+export const RecruiterApplicantsPage: React.FC = () => {
   const { user, activeOrganization } = useAuth();
   const {
     state,
     updateApplicationStatus,
     scheduleInterview,
     sendMessage,
-    hireApplicantAsEmployee,
   } = useWorkspace();
 
   const orgId = activeOrganization?.organizationId || '';
   const orgName = activeOrganization?.organizationName || 'Company';
   const apps = state.applications.filter((a) => a.organizationId === orgId);
   const jobs = state.jobs.filter((j) => j.organizationId === orgId);
-  const depts = state.departments.filter((d) => d.organizationId === orgId);
-  const members = state.members.filter((m) => m.organizationId === orgId);
 
   const [statusFilter, setStatusFilter] = useState<string>('ALL');
   const [scheduleTarget, setScheduleTarget] = useState<JobApplicationRecord | null>(null);
   const [chatTarget, setChatTarget] = useState<JobApplicationRecord | null>(null);
-  const [hireTarget, setHireTarget] = useState<JobApplicationRecord | null>(null);
   const [bannerMsg, setBannerMsg] = useState<string | null>(null);
 
   // Interview form
@@ -449,12 +318,6 @@ export const HRCandidatesPage: React.FC = () => {
 
   // Chat state
   const [chatInput, setChatInput] = useState('');
-
-  // Hire state
-  const [hireDesignation, setHireDesignation] = useState('Software Engineer');
-  const [hireDeptId, setHireDeptId] = useState(depts[0]?.id || '');
-  const [hireSeniorId, setHireSeniorId] = useState(members[0]?.id || '');
-  const [hirePassword, setHirePassword] = useState('Password@123');
 
   const filteredApps = apps.filter(
     (a) => statusFilter === 'ALL' || a.status === statusFilter
@@ -505,21 +368,6 @@ export const HRCandidatesPage: React.FC = () => {
     setChatInput('');
   };
 
-  const handleHireSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!hireTarget) return;
-    const emp = hireApplicantAsEmployee({
-      application: hireTarget,
-      designation: hireDesignation,
-      departmentId: hireDeptId || undefined,
-      reportsToId: hireSeniorId || undefined,
-      password: hirePassword,
-    });
-    setHireTarget(null);
-    showBanner(
-      `${emp.firstName} ${emp.lastName} hired and provisioned as an Employee! Login: ${emp.email} / ${hirePassword}`
-    );
-  };
 
   const buildMailtoHref = (app: JobApplicationRecord, jobTitle: string) => {
     const interview = state.interviews.find((i) => i.applicationId === app.id);
@@ -557,7 +405,7 @@ export const HRCandidatesPage: React.FC = () => {
           <option value="APPLIED">Applied</option>
           <option value="SHORTLISTED">Shortlisted</option>
           <option value="INTERVIEW_SCHEDULED">Interview Scheduled</option>
-          <option value="OFFERED">Offered / Hired</option>
+          <option value="OFFERED">Offered</option>
           <option value="REJECTED">Rejected</option>
         </select>
       </div>
@@ -675,19 +523,6 @@ export const HRCandidatesPage: React.FC = () => {
                       <span>Send Email</span>
                     </a>
 
-                    {app.status !== 'OFFERED' && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setHireDesignation(job?.title || 'Software Engineer');
-                          setHireTarget(app);
-                        }}
-                        className="px-3 py-1.5 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg inline-flex items-center space-x-1"
-                      >
-                        <UserCheck className="w-3.5 h-3.5" />
-                        <span>Hire</span>
-                      </button>
-                    )}
                   </div>
                 </div>
 
@@ -943,87 +778,6 @@ export const HRCandidatesPage: React.FC = () => {
         </div>
       )}
 
-      {/* Hire & Onboard Modal */}
-      {hireTarget && (
-        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-bold text-slate-900">
-                Hire &amp; Onboard {hireTarget.candidateName}
-              </h3>
-              <button
-                type="button"
-                onClick={() => setHireTarget(null)}
-                className="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-            <form onSubmit={handleHireSubmit} className="space-y-3">
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Designation
-                </label>
-                <input
-                  required
-                  value={hireDesignation}
-                  onChange={(e) => setHireDesignation(e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Department
-                </label>
-                <select
-                  value={hireDeptId}
-                  onChange={(e) => setHireDeptId(e.target.value)}
-                  className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white"
-                >
-                  {depts.map((d) => (
-                    <option key={d.id} value={d.id}>
-                      {d.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Reporting Senior / Manager
-                </label>
-                <select
-                  value={hireSeniorId}
-                  onChange={(e) => setHireSeniorId(e.target.value)}
-                  className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white"
-                >
-                  {members.map((m) => (
-                    <option key={m.id} value={m.id}>
-                      {m.firstName} {m.lastName} ({m.designation})
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Employee Workspace Password
-                </label>
-                <input
-                  required
-                  value={hirePassword}
-                  onChange={(e) => setHirePassword(e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
-                />
-              </div>
-              <button
-                type="submit"
-                className="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold rounded-lg"
-              >
-                Confirm Hire &amp; Provision Employee Access
-              </button>
-            </form>
-          </div>
-        </div>
-      )}
     </div>
   );
 };

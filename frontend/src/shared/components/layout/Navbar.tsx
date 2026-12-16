@@ -67,36 +67,6 @@ export const Navbar: React.FC<NavbarProps> = ({ portalTitle, onMenuToggle }) => 
       </div>
 
       <div className="flex items-center space-x-1.5 sm:space-x-4 shrink-0">
-        {(activeOrganization?.role === 'ROLE_COMPANY_OWNER' ||
-          user?.roles.includes('ROLE_COMPANY_OWNER')) && (
-          <div className="hidden xl:flex items-center space-x-1 bg-slate-100 p-1 rounded-lg text-[11px] font-semibold">
-            <Link
-              to="/owner/dashboard"
-              className="px-2 py-1 rounded hover:bg-white text-slate-700 transition-colors"
-            >
-              Owner
-            </Link>
-            <Link
-              to="/hr/dashboard"
-              className="px-2 py-1 rounded hover:bg-white text-slate-700 transition-colors"
-            >
-              HR
-            </Link>
-            <Link
-              to="/manager/dashboard"
-              className="px-2 py-1 rounded hover:bg-white text-slate-700 transition-colors"
-            >
-              Manager
-            </Link>
-            <Link
-              to="/employee/dashboard"
-              className="px-2 py-1 rounded hover:bg-white text-slate-700 transition-colors"
-            >
-              Employee
-            </Link>
-          </div>
-        )}
-
         <Link
           to="/feed"
           className="hidden md:inline-flex items-center px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:text-teal-700 hover:bg-teal-50 rounded-md transition-colors"
@@ -107,13 +77,13 @@ export const Navbar: React.FC<NavbarProps> = ({ portalTitle, onMenuToggle }) => 
           to="/careers"
           className="hidden md:inline-flex items-center px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:text-teal-700 hover:bg-teal-50 rounded-md transition-colors"
         >
-          Careers Site
+          Jobs
         </Link>
         <Link
           to="/profiles"
           className="hidden md:inline-flex items-center px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:text-teal-700 hover:bg-teal-50 rounded-md transition-colors"
         >
-          Talent Profiles
+          Network
         </Link>
 
         {/* Organization Switcher */}

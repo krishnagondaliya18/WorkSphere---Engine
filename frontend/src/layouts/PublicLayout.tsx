@@ -12,7 +12,7 @@ export const PublicLayout: React.FC = () => {
     { to: '/feed', label: 'Feed', icon: Newspaper },
     { to: '/careers', label: 'Jobs', icon: Briefcase },
     { to: '/profiles', label: 'Network', icon: Users },
-    ...(user ? [{ to: homePathFor(user, activeOrganization), label: 'My Work', icon: LayoutDashboard }] : []),
+    ...(user ? [{ to: homePathFor(user, activeOrganization), label: 'Dashboard', icon: LayoutDashboard }] : []),
   ];
   const linkClass = ({ isActive }: { isActive: boolean }) =>
     `flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-semibold ${
@@ -47,7 +47,7 @@ export const PublicLayout: React.FC = () => {
               <>
                 <Link to="/login" className="text-sm font-semibold text-slate-700 px-3 py-2">Sign In</Link>
                 <Link to="/register" className="text-sm font-semibold bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded-lg">
-                  Register Company
+                  Join Now
                 </Link>
               </>
             )}
@@ -93,7 +93,7 @@ export const PublicLayout: React.FC = () => {
           <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
             <Layers className="w-5 h-5 text-teal-400 shrink-0" />
             <span className="font-semibold text-slate-200 text-sm">WorkSphere</span>
-            <span className="text-xs text-slate-500 hidden sm:inline">| Unified Workforce &amp; Operations Platform</span>
+            <span className="text-xs text-slate-500 hidden sm:inline">| Jobs &amp; Professional Network</span>
           </div>
           <div className="text-xs text-slate-500">
             &copy; {new Date().getFullYear()} WorkSphere Inc. All rights reserved.

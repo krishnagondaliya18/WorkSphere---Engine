@@ -7,21 +7,25 @@ import {
   Briefcase,
   UserCheck,
   MessageSquare,
+  Newspaper,
+  Users,
 } from 'lucide-react';
 
 const candidateNavItems: NavItem[] = [
-  { label: 'My Applications', to: '/candidate/applications', icon: FileText },
-  { label: 'Interview Schedule', to: '/candidate/interviews', icon: Calendar },
-  { label: 'HR Messages', to: '/candidate/messages', icon: MessageSquare },
-  { label: 'Explore Job Openings', to: '/careers', icon: Briefcase },
-  { label: 'Candidate Profile & CV', to: '/candidate/profile', icon: UserCheck },
+  { label: 'My Applications', to: '/candidate/applications', icon: FileText, section: 'Jobs' },
+  { label: 'Interviews', to: '/candidate/interviews', icon: Calendar },
+  { label: 'Messages', to: '/candidate/messages', icon: MessageSquare },
+  { label: 'Search Jobs', to: '/careers', icon: Briefcase },
+  { label: 'My Profile & CV', to: '/candidate/profile', icon: UserCheck, section: 'Network' },
+  { label: 'Feed', to: '/feed', icon: Newspaper },
+  { label: 'Find People', to: '/profiles', icon: Users },
 ];
 
 export const CandidateLayout: React.FC = () => {
   return (
     <PortalLayout
-      portalTitle="Candidate Portal"
-      sidebarTitle="Applicant Portal"
+      portalTitle="My Jobs"
+      sidebarTitle="Job Seeker"
       navItems={candidateNavItems}
     />
   );

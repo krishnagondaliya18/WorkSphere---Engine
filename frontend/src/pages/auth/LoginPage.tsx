@@ -39,20 +39,10 @@ export const LoginPage: React.FC = () => {
     memberships: OrganizationMembership[],
     roles: string[] = []
   ) => {
-    if (roles.includes('ROLE_CANDIDATE') && memberships.length === 0) {
-      navigate('/candidate/applications');
-      return;
-    }
-    if (memberships.length > 0) {
-      const firstRole = memberships[0].role;
-      if (firstRole === 'ROLE_COMPANY_OWNER') navigate('/owner/dashboard');
-      else if (firstRole === 'ROLE_HR_MANAGER') navigate('/hr/dashboard');
-      else if (firstRole === 'ROLE_PROJECT_MANAGER') navigate('/manager/dashboard');
-      else if (firstRole === 'ROLE_CANDIDATE') navigate('/candidate/applications');
-      else navigate('/employee/dashboard');
-    } else {
-      navigate('/select-organization');
-    }
+    const role = memberships[0]?.role;
+    if (role === 'ROLE_HR_MANAGER' || role === 'ROLE_COMPANY_OWNER') navigate('/recruiter/jobs');
+    else if (roles.includes('ROLE_CANDIDATE')) navigate('/candidate/applications');
+    else navigate('/feed');
   };
 
   const onSubmit = async (data: LoginFormData) => {
@@ -112,7 +102,7 @@ export const LoginPage: React.FC = () => {
     <div>
       <div className="mb-6 text-center">
         <h2 className="text-xl font-bold text-slate-900">Sign in to your account</h2>
-        <p className="text-xs text-slate-500 mt-1">Access your company workspace</p>
+        <p className="text-xs text-slate-500 mt-1">Find jobs, hire and grow your network</p>
       </div>
 
       {errorMessage && (
@@ -124,7 +114,7 @@ export const LoginPage: React.FC = () => {
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         <div>
-          <label className="block text-xs font-semibold text-slate-700 mb-1">Work Email</label>
+          <label className="block text-xs font-semibold text-slate-700 mb-1">Email</label>
           <div className="relative">
             <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
             <input
@@ -173,51 +163,30 @@ export const LoginPage: React.FC = () => {
       </form>
 
       <div className="mt-6 text-center text-xs text-slate-500">
-        Don&apos;t have an organization workspace yet?{' '}
+        New to WorkSphere?{' '}
         <Link to="/register" className="text-teal-600 font-semibold hover:text-teal-700">
-          Create one now
+          Join now
         </Link>
       </div>
 
       <div className="mt-5 pt-4 border-t border-slate-100">
         <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 text-center mb-2.5">
-          Instant Portal Preview
+          Try a demo account
         </p>
         <div className="grid grid-cols-2 gap-2">
           <button
             type="button"
-            onClick={() => handleQuickDemoSignIn('owner@worksphere.app')}
-            className="px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200 text-slate-700 hover:bg-teal-50 hover:border-teal-300 hover:text-teal-800 transition-colors"
+            onClick={() => handleQuickDemoSignIn('student@worksphere.app')}
+            className="px-2.5 py-2 text-xs font-semibold rounded-lg border border-slate-200 text-slate-700 hover:bg-teal-50 hover:border-teal-300 hover:text-teal-800 transition-colors"
           >
-            Company Owner
+            Job Seeker
           </button>
           <button
             type="button"
             onClick={() => handleQuickDemoSignIn('hr@worksphere.app')}
-            className="px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200 text-slate-700 hover:bg-teal-50 hover:border-teal-300 hover:text-teal-800 transition-colors"
+            className="px-2.5 py-2 text-xs font-semibold rounded-lg border border-slate-200 text-slate-700 hover:bg-teal-50 hover:border-teal-300 hover:text-teal-800 transition-colors"
           >
-            HR Manager
-          </button>
-          <button
-            type="button"
-            onClick={() => handleQuickDemoSignIn('manager@worksphere.app')}
-            className="px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200 text-slate-700 hover:bg-teal-50 hover:border-teal-300 hover:text-teal-800 transition-colors"
-          >
-            Project Manager
-          </button>
-          <button
-            type="button"
-            onClick={() => handleQuickDemoSignIn('employee@worksphere.app')}
-            className="px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200 text-slate-700 hover:bg-teal-50 hover:border-teal-300 hover:text-teal-800 transition-colors"
-          >
-            Employee
-          </button>
-          <button
-            type="button"
-            onClick={() => handleQuickDemoSignIn('student@worksphere.app')}
-            className="col-span-2 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-teal-200 bg-teal-50/50 text-teal-800 hover:bg-teal-100 transition-colors"
-          >
-            Student / Candidate Portal
+            Recruiter
           </button>
         </div>
       </div>

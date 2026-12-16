@@ -98,7 +98,25 @@ export const CareersPage: React.FC = () => {
     });
   }, [state.jobs, state.organizations, selectedCompany, selectedType, selectedMode, searchQuery, locationQuery]);
 
-  const displayedJobs = openJobs.slice(0, visibleCount);
+  const [savedIds, setSavedIds] = useState<string[]>(() => {
+    try {
+      return JSON.parse(localStorage.getItem('worksphere_saved_jobs') || '[]');
+    } catch {
+      return [];
+    }
+  });
+  const [savedOnly, setSavedOnly] = useState(false);
+  const toggleSaved = (id: string) => {
+    const next = savedIds.includes(id) ? savedIds.filter((s) => s !== id) : [...savedIds, id];
+    setSavedIds(next);
+    try {
+      localStorage.setItem('worksphere_saved_jobs', JSON.stringify(next));
+    } catch {
+      /* storage unavailable */
+    }
+  };
+  const listedJobs = savedOnly ? openJobs.filter((j) => savedIds.includes(j.id)) : openJobs;
+  const displayedJobs = listedJobs.slice(0, visibleCount);
 
   const showToast = (msg: string) => {
     setToastMsg(msg);
@@ -374,8 +392,16 @@ export const CareersPage: React.FC = () => {
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-6">
           <h2 className="text-xl font-bold text-slate-900">
-            Showing {displayedJobs.length} of {openJobs.length} Open Positions ({companiesList.length} Companies)
+            Showing {displayedJobs.length} of {listedJobs.length} Open Positions ({companiesList.length} Companies)
           </h2>
+          <button
+            type="button"
+            onClick={() => setSavedOnly(!savedOnly)}
+            aria-pressed={savedOnly}
+            className={`text-xs font-bold px-3 py-2 rounded-lg border ${savedOnly ? 'bg-teal-600 text-white border-teal-600' : 'bg-white text-slate-700 border-slate-300'}`}
+          >
+            Saved jobs ({savedIds.length})
+          </button>
           <p className="text-xs text-slate-500">
             Looking to connect with recruiters?{' '}
             <Link to="/profiles" className="text-teal-600 font-semibold hover:underline">
@@ -384,7 +410,7 @@ export const CareersPage: React.FC = () => {
           </p>
         </div>
 
-        {openJobs.length === 0 ? (
+        {listedJobs.length === 0 ? (
           <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center">
             <Briefcase className="w-10 h-10 text-slate-300 mx-auto mb-3" />
             <h3 className="text-base font-bold text-slate-800">No matching jobs found</h3>
@@ -460,6 +486,15 @@ export const CareersPage: React.FC = () => {
                       <div className="text-xs font-bold text-slate-800">{job.salaryRange}</div>
                     </div>
 
+                    <button
+                      type="button"
+                      onClick={() => toggleSaved(job.id)}
+                      aria-pressed={savedIds.includes(job.id)}
+                      className="ml-auto px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50"
+                    >
+                      {savedIds.includes(job.id) ? 'Saved ✓' : 'Save'}
+                    </button>
+
                     {hasApplied ? (
                       <Link
                         to="/candidate/applications"
@@ -483,14 +518,14 @@ export const CareersPage: React.FC = () => {
               );
             })}
           </div>
-          {displayedJobs.length < openJobs.length && (
+          {displayedJobs.length < listedJobs.length && (
             <div className="mt-8 text-center">
               <button
                 type="button"
                 onClick={() => setVisibleCount((prev) => prev + 18)}
                 className="px-6 py-3 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 font-bold text-sm shadow-sm transition-colors"
               >
-                Load More Jobs ({openJobs.length - displayedJobs.length} remaining)
+                Load More Jobs ({listedJobs.length - displayedJobs.length} remaining)
               </button>
             </div>
           )}

@@ -1250,7 +1250,7 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ chi
           organizationId: input.job.organizationId,
           title: 'New Job Application',
           message: `${app.candidateName} applied for ${input.job.title}.`,
-          link: '/hr/recruitment/candidates',
+          link: '/recruiter/applicants',
           read: false,
           createdAt: new Date().toISOString(),
         }));
@@ -1474,7 +1474,7 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ chi
                 message: input.body.trim().slice(0, 90),
                 link:
                   input.senderRole === 'Candidate'
-                    ? '/hr/recruitment/candidates'
+                    ? '/recruiter/applicants'
                     : '/candidate/messages',
                 read: false,
                 createdAt: new Date().toISOString(),
