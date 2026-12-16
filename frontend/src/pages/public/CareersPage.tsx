@@ -20,6 +20,7 @@ import {
   Send,
   LogIn,
 } from 'lucide-react';
+import { JobInsights } from '@/shared/components/ui/JobInsights';
 
 export const CareersPage: React.FC = () => {
   const { user, isAuthenticated, login } = useAuth();
@@ -476,6 +477,7 @@ export const CareersPage: React.FC = () => {
                         </span>
                       ))}
                     </div>
+                    <JobInsights job={job} />
                   </div>
 
                   <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
