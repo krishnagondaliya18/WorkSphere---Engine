@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Outlet } from 'react-router-dom';
+import { Outlet, useLocation } from 'react-router-dom';
 import { Navbar } from '@/shared/components/layout/Navbar';
 import { Sidebar, type NavItem } from '@/shared/components/layout/Sidebar';
 
@@ -15,6 +15,7 @@ export const PortalLayout: React.FC<PortalLayoutProps> = ({
   navItems,
 }) => {
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const { pathname } = useLocation();
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 overflow-x-hidden">
@@ -31,7 +32,9 @@ export const PortalLayout: React.FC<PortalLayoutProps> = ({
         />
         <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8">
           <div className="max-w-7xl mx-auto">
+            <div key={pathname} className="page-enter max-w-7xl mx-auto">
             <Outlet />
+          </div>
           </div>
         </main>
       </div>

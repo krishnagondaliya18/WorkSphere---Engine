@@ -1,299 +1,123 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
-import {
-  Layers,
-  ShieldCheck,
-  Users,
-  CheckCircle,
-  ArrowRight,
-  Briefcase,
-  BellRing,
-  BarChart3,
-  ClipboardCheck,
-} from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Search, MapPin, ArrowRight, Building2 } from 'lucide-react';
+import { useWorkspace } from '@/shared/store/workspaceStore';
+
+const card = 'bg-white rounded-2xl border border-slate-200/80 shadow-sm';
+
+const journey = [
+  ['Build your profile', 'Add skills, education and projects.'],
+  ['Apply to jobs', 'Search roles and apply in one step.'],
+  ['Interview', 'HR shortlists and schedules your interview.'],
+  ['Join the company', 'HR hires you into the company workspace.'],
+  ['Do the work', 'Get tasks, send daily reports, get feedback.'],
+];
 
 export const LandingPage: React.FC = () => {
+  const navigate = useNavigate();
+  const { state } = useWorkspace();
+  const [q, setQ] = useState('');
+  const [loc, setLoc] = useState('');
+
+  const openJobs = state.jobs.filter((j) => j.isOpen);
+  const companies = useMemo(() => {
+    const counts = new Map<string, number>();
+    state.jobs.filter((j) => j.isOpen).forEach((j) =>
+      counts.set(j.organizationName, (counts.get(j.organizationName) || 0) + 1));
+    return [...counts].sort((a, b) => b[1] - a[1]).slice(0, 8);
+  }, [state.jobs]);
+  const skills = useMemo(() => {
+    const counts = new Map<string, number>();
+    state.jobs.filter((j) => j.isOpen).forEach((j) =>
+      j.skills.forEach((s) => counts.set(s, (counts.get(s) || 0) + 1)));
+    return [...counts].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([s]) => s);
+  }, [state.jobs]);
+
+  const search = (e: React.FormEvent) => {
+    e.preventDefault();
+    navigate(`/careers?${new URLSearchParams({ q: q.trim(), loc: loc.trim() })}`);
+  };
+
   return (
-    <div className="bg-white">
-      {/* Hero Section */}
-      <section className="relative overflow-hidden py-14 sm:py-20 lg:py-24 bg-gradient-to-b from-teal-50/60 via-white to-slate-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
-          <div className="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-teal-100/80 text-teal-800 text-xs font-semibold mb-5 sm:mb-6">
-            <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
-            <span>Unified Workforce, Project &amp; Hiring Platform</span>
-          </div>
-          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold text-slate-900 tracking-tight max-w-4xl mx-auto leading-tight">
-            Run Your Entire Organization From One Unified Workspace
-          </h1>
-          <p className="mt-4 sm:mt-6 text-base sm:text-xl text-slate-600 max-w-2xl mx-auto leading-relaxed">
-            WorkSphere helps growing companies manage employees, coordinate projects, review daily work reports, and streamline hiring — giving every team clarity, accountability, and control.
-          </p>
-          <div className="mt-8 sm:mt-10 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
-            <Link
-              to="/register"
-              className="w-full sm:w-auto px-6 sm:px-8 py-3.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm sm:text-base shadow-lg shadow-teal-600/20 transition-all flex items-center justify-center space-x-2"
-            >
-              <span>Create Company Workspace</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-            <Link
-              to="/login"
-              className="w-full sm:w-auto px-6 sm:px-8 py-3.5 rounded-xl bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 font-semibold text-sm sm:text-base transition-colors text-center"
-            >
-              Sign In to Organization
-            </Link>
-            <Link
-              to="/careers"
-              className="w-full sm:w-auto px-6 sm:px-8 py-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm sm:text-base transition-colors text-center"
-            >
-              Student Careers (130+ Jobs)
-            </Link>
-            <Link
-              to="/profiles"
-              className="w-full sm:w-auto px-6 sm:px-8 py-3.5 rounded-xl bg-teal-50 border border-teal-200 text-teal-800 hover:bg-teal-100 font-semibold text-sm sm:text-base transition-colors text-center"
-            >
-              Talent Profiles
-            </Link>
-          </div>
+    <div>
+      <section className="bg-gradient-to-br from-teal-800 via-teal-700 to-violet-700 text-white px-4 py-16 sm:py-24 text-center">
+        <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight">Find your job. Then do your work here.</h1>
+        <p className="mt-4 text-teal-100 max-w-2xl mx-auto">
+          Jobs, professional network and company workspace in one place.
+        </p>
+        <form onSubmit={search} className="mt-8 max-w-3xl mx-auto bg-white rounded-2xl p-2 flex flex-col sm:flex-row gap-2 shadow-xl text-slate-800">
+          <label className="flex-1 flex items-center gap-2 px-3">
+            <Search className="w-4 h-4 text-slate-400" />
+            <input value={q} onChange={(e) => setQ(e.target.value)} aria-label="Job title, skill or company"
+              placeholder="Job title, skill or company" className="w-full py-2.5 text-sm outline-none" />
+          </label>
+          <label className="flex-1 flex items-center gap-2 px-3 sm:border-l border-slate-200">
+            <MapPin className="w-4 h-4 text-slate-400" />
+            <input value={loc} onChange={(e) => setLoc(e.target.value)} aria-label="Location"
+              placeholder="Location, e.g. Pune" className="w-full py-2.5 text-sm outline-none" />
+          </label>
+          <button className="bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm rounded-xl px-7 py-3">Search jobs</button>
+        </form>
+        <div className="mt-5 flex flex-wrap justify-center gap-2">
+          {skills.map((s) => (
+            <Link key={s} to={`/careers?q=${encodeURIComponent(s)}`}
+              className="text-xs font-semibold border border-white/30 rounded-full px-3 py-1.5 hover:bg-white/15">{s}</Link>
+          ))}
         </div>
       </section>
 
-      {/* Core Features & Business Solutions */}
-      <section className="py-14 sm:py-20 bg-slate-50 border-y border-slate-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-16">
-            <h2 className="text-xs uppercase tracking-wider font-bold text-teal-600">
-              Features &amp; Business Solutions
-            </h2>
-            <p className="mt-2 text-2xl sm:text-3xl font-extrabold text-slate-900">
-              Built to Eliminate Operational Bottlenecks
-            </p>
-            <p className="mt-3 text-sm sm:text-base text-slate-600">
-              Replace scattered spreadsheets, disconnected chat threads, and manual status chasing with one cohesive platform designed for modern teams.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-            <div className="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
-              <div className="w-12 h-12 rounded-xl bg-teal-50 border border-teal-100 flex items-center justify-center text-teal-600 mb-5">
-                <ShieldCheck className="w-6 h-6" />
-              </div>
-              <h3 className="text-lg font-bold text-slate-900 mb-2">
-                Dedicated Company Workspaces
-              </h3>
-              <p className="text-sm text-slate-600 leading-relaxed">
-                Every organization operates inside its own private workspace with role-based permissions, ensuring employee records, project plans, and business data stay completely confidential.
-              </p>
-            </div>
-
-            <div className="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
-              <div className="w-12 h-12 rounded-xl bg-teal-50 border border-teal-100 flex items-center justify-center text-teal-600 mb-5">
-                <Users className="w-6 h-6" />
-              </div>
-              <h3 className="text-lg font-bold text-slate-900 mb-2">
-                Workforce &amp; Department Hub
-              </h3>
-              <p className="text-sm text-slate-600 leading-relaxed">
-                Organize departments, onboard new employees smoothly, maintain an up-to-date staff directory, and track planned leaves without messy HR spreadsheets.
-              </p>
-            </div>
-
-            <div className="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
-              <div className="w-12 h-12 rounded-xl bg-teal-50 border border-teal-100 flex items-center justify-center text-teal-600 mb-5">
-                <ClipboardCheck className="w-6 h-6" />
-              </div>
-              <h3 className="text-lg font-bold text-slate-900 mb-2">
-                Task Tracking &amp; Daily Work Reports
-              </h3>
-              <p className="text-sm text-slate-600 leading-relaxed">
-                Assign tasks with clear deadlines, collect structured end-of-day progress reports, approve submissions, and resolve blockers before they delay project delivery.
-              </p>
-            </div>
-
-            <div className="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
-              <div className="w-12 h-12 rounded-xl bg-teal-50 border border-teal-100 flex items-center justify-center text-teal-600 mb-5">
-                <Briefcase className="w-6 h-6" />
-              </div>
-              <h3 className="text-lg font-bold text-slate-900 mb-2">
-                Integrated Hiring &amp; Careers Portal
-              </h3>
-              <p className="text-sm text-slate-600 leading-relaxed">
-                Publish open roles on your public careers page, review incoming applications, schedule interviews, and manage your recruitment pipeline end-to-end.
-              </p>
-            </div>
-
-            <div className="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
-              <div className="w-12 h-12 rounded-xl bg-teal-50 border border-teal-100 flex items-center justify-center text-teal-600 mb-5">
-                <BellRing className="w-6 h-6" />
-              </div>
-              <h3 className="text-lg font-bold text-slate-900 mb-2">
-                Automated Notifications &amp; Approvals
-              </h3>
-              <p className="text-sm text-slate-600 leading-relaxed">
-                Keep managers and employees aligned with real-time updates for task assignments, report reviews, deadline extension requests, and interview schedules.
-              </p>
-            </div>
-
-            <div className="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
-              <div className="w-12 h-12 rounded-xl bg-teal-50 border border-teal-100 flex items-center justify-center text-teal-600 mb-5">
-                <BarChart3 className="w-6 h-6" />
-              </div>
-              <h3 className="text-lg font-bold text-slate-900 mb-2">
-                Executive Visibility &amp; KPIs
-              </h3>
-              <p className="text-sm text-slate-600 leading-relaxed">
-                Track workforce capacity, active project milestones, task completion rates, and daily reporting compliance at a glance through role-focused dashboards.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* How It Works Section */}
-      <section className="py-14 sm:py-20 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-16">
-            <h2 className="text-xs uppercase tracking-wider font-bold text-teal-600">How WorkSphere Works</h2>
-            <p className="mt-2 text-2xl sm:text-3xl font-extrabold text-slate-900">
-              From Setup to Daily Operations in Three Simple Steps
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
-            <div className="relative p-6 sm:p-8 rounded-2xl border border-slate-200 bg-slate-50/60">
-              <span className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-teal-600 text-white text-sm font-bold mb-4">
-                1
-              </span>
-              <h3 className="text-lg font-bold text-slate-900 mb-2">Launch Your Company Workspace</h3>
-              <p className="text-sm text-slate-600 leading-relaxed">
-                Register your organization in seconds to create a private environment tailored to your company structure, teams, and subscription needs.
-              </p>
-            </div>
-
-            <div className="relative p-6 sm:p-8 rounded-2xl border border-slate-200 bg-slate-50/60">
-              <span className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-teal-600 text-white text-sm font-bold mb-4">
-                2
-              </span>
-              <h3 className="text-lg font-bold text-slate-900 mb-2">Structure Teams &amp; Assign Roles</h3>
-              <p className="text-sm text-slate-600 leading-relaxed">
-                Set up departments, invite HR managers, project leads, and employees, and give every member the exact portal and permissions they need.
-              </p>
-            </div>
-
-            <div className="relative p-6 sm:p-8 rounded-2xl border border-slate-200 bg-slate-50/60">
-              <span className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-teal-600 text-white text-sm font-bold mb-4">
-                3
-              </span>
-              <h3 className="text-lg font-bold text-slate-900 mb-2">Deliver Projects &amp; Scale Hiring</h3>
-              <p className="text-sm text-slate-600 leading-relaxed">
-                Run sprint boards, review daily progress reports, resolve team blockers fast, and grow your workforce through the integrated careers portal.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Role Workspaces Preview */}
-      <section className="py-14 sm:py-20 bg-slate-50 border-t border-slate-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-16">
-            <h2 className="text-xs uppercase tracking-wider font-bold text-teal-600">Unified Experience</h2>
-            <p className="mt-2 text-2xl sm:text-3xl font-extrabold text-slate-900">
-              Purpose-Built Portals for Every Role
-            </p>
-            <p className="mt-3 text-sm sm:text-base text-slate-600">
-              Each team member sees only the tools, metrics, and workflows relevant to their daily responsibilities.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            <div className="border border-slate-200 rounded-xl p-6 bg-white shadow-sm">
-              <Building className="w-8 h-8 text-teal-600 mb-4" />
-              <h4 className="font-bold text-slate-900 mb-1">Company Owner</h4>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                Company workspace setup, subscription management, team hierarchy, executive KPIs, and compliance audit trails.
-              </p>
-            </div>
-            <div className="border border-slate-200 rounded-xl p-6 bg-white shadow-sm">
-              <Users className="w-8 h-8 text-teal-600 mb-4" />
-              <h4 className="font-bold text-slate-900 mb-1">HR Manager</h4>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                Employee onboarding, department directories, leave visibility, job postings, and candidate applicant tracking.
-              </p>
-            </div>
-            <div className="border border-slate-200 rounded-xl p-6 bg-white shadow-sm">
-              <Layers className="w-8 h-8 text-teal-600 mb-4" />
-              <h4 className="font-bold text-slate-900 mb-1">Project Manager</h4>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                Sprint planning, task assignments, daily work report approvals, deadline extension reviews, and blocker resolution.
-              </p>
-            </div>
-            <div className="border border-slate-200 rounded-xl p-6 bg-white shadow-sm">
-              <CheckCircle className="w-8 h-8 text-teal-600 mb-4" />
-              <h4 className="font-bold text-slate-900 mb-1">Employee</h4>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                Clear personal task queue, quick daily work report submissions, blocker escalations, and real-time updates.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Bottom CTA Banner */}
-      <section className="py-14 sm:py-16 bg-slate-900 text-white">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-            Ready to Bring Structure and Clarity to Your Company Operations?
-          </h2>
-          <p className="mt-3 text-sm sm:text-base text-slate-300 max-w-2xl mx-auto">
-            Set up your company workspace, invite your team, and start managing projects, HR, and daily workflows in minutes.
-          </p>
-          <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
-            <Link
-              to="/register"
-              className="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold text-sm sm:text-base transition-colors inline-flex items-center justify-center space-x-2"
-            >
-              <span>Get Started Free</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-            <Link
-              to="/careers"
-              className="w-full sm:w-auto px-7 py-3.5 rounded-xl border border-slate-700 hover:border-slate-500 text-slate-200 font-semibold text-sm sm:text-base transition-colors text-center"
-            >
-              Browse Careers Portal
+      <div className="max-w-6xl mx-auto px-4 py-12 space-y-14">
+        <section>
+          <div className="flex items-end justify-between gap-3">
+            <h2 className="text-2xl font-extrabold text-slate-900">Latest jobs</h2>
+            <Link to="/careers" className="text-sm font-bold text-teal-700 flex items-center gap-1">
+              All {openJobs.length} jobs <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
-        </div>
-      </section>
+          <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {openJobs.slice(0, 6).map((j) => (
+              <Link key={j.id} to={`/careers?q=${encodeURIComponent(j.title)}`} className={`${card} p-5 hover:border-teal-400`}>
+                <p className="font-bold text-slate-900">{j.title}</p>
+                <p className="text-xs text-slate-500 mt-1">{j.organizationName}</p>
+                <p className="text-xs text-slate-600 mt-3">{j.location} &bull; {j.workMode} &bull; {j.experienceLevel}</p>
+                <p className="text-xs font-bold text-emerald-700 mt-1">{j.salaryRange}</p>
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        <section>
+          <h2 className="text-2xl font-extrabold text-slate-900">Companies hiring</h2>
+          <div className="mt-5 grid gap-4 grid-cols-2 lg:grid-cols-4">
+            {companies.map(([name, n]) => (
+              <Link key={name} to={`/careers?q=${encodeURIComponent(name)}`} className={`${card} p-4 flex items-center gap-3 hover:border-teal-400`}>
+                <Building2 className="w-8 h-8 p-1.5 rounded-lg bg-teal-50 text-teal-600 shrink-0" />
+                <span className="min-w-0">
+                  <span className="block text-sm font-bold text-slate-900 truncate">{name}</span>
+                  <span className="block text-xs text-slate-500">{n} open</span>
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        <section>
+          <h2 className="text-2xl font-extrabold text-slate-900">From application to daily work</h2>
+          <ol className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+            {journey.map(([title, text], i) => (
+              <li key={title} className={`${card} p-4`}>
+                <span className="w-8 h-8 rounded-full bg-teal-600 text-white text-sm font-bold flex items-center justify-center">{i + 1}</span>
+                <p className="mt-3 text-sm font-bold text-slate-900">{title}</p>
+                <p className="text-xs text-slate-500 mt-1">{text}</p>
+              </li>
+            ))}
+          </ol>
+          <div className="mt-8 flex flex-wrap gap-3 justify-center">
+            <Link to="/login" className="bg-teal-600 text-white font-bold text-sm rounded-xl px-6 py-3">Sign in</Link>
+            <Link to="/register" className="border border-slate-300 bg-white font-bold text-sm rounded-xl px-6 py-3">Register your company</Link>
+          </div>
+        </section>
+      </div>
     </div>
   );
 };
-
-function Building(props: React.SVGProps<SVGSVGElement>) {
-  return (
-    <svg
-      {...props}
-      xmlns="http://www.w3.org/2000/svg"
-      width="24"
-      height="24"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <rect width="16" height="20" x="4" y="2" rx="2" ry="2" />
-      <path d="M9 22v-4h6v4" />
-      <path d="M8 6h.01" />
-      <path d="M16 6h.01" />
-      <path d="M12 6h.01" />
-      <path d="M12 10h.01" />
-      <path d="M12 14h.01" />
-      <path d="M16 10h.01" />
-      <path d="M16 14h.01" />
-      <path d="M8 10h.01" />
-      <path d="M8 14h.01" />
-    </svg>
-  );
-}

@@ -1,9 +1,23 @@
 import React, { useState } from 'react';
-import { Outlet, Link } from 'react-router-dom';
-import { Layers, Menu, X } from 'lucide-react';
+import { Outlet, Link, NavLink } from 'react-router-dom';
+import { useAuth } from '@/shared/hooks/useAuth';
+import { homePathFor } from '@/shared/utils/homePath';
+import { Layers, Menu, X, Home, Newspaper, Briefcase, Users, LayoutDashboard } from 'lucide-react';
 
 export const PublicLayout: React.FC = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { user, activeOrganization } = useAuth();
+  const links = [
+    { to: '/', label: 'Home', icon: Home },
+    { to: '/feed', label: 'Feed', icon: Newspaper },
+    { to: '/careers', label: 'Jobs', icon: Briefcase },
+    { to: '/profiles', label: 'Network', icon: Users },
+    ...(user ? [{ to: homePathFor(user, activeOrganization), label: 'My Work', icon: LayoutDashboard }] : []),
+  ];
+  const linkClass = ({ isActive }: { isActive: boolean }) =>
+    `flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-semibold ${
+      isActive ? 'bg-teal-50 text-teal-700' : 'text-slate-600 hover:bg-slate-100'
+    }`;
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 text-slate-800 overflow-x-hidden">
@@ -22,75 +36,48 @@ export const PublicLayout: React.FC = () => {
           </Link>
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center space-x-6">
-            <Link to="/careers" className="text-sm font-medium text-slate-600 hover:text-teal-600 transition-colors">
-              Careers Portal
-            </Link>
-            <Link to="/profiles" className="text-sm font-medium text-slate-600 hover:text-teal-600 transition-colors">
-              Talent Network
-            </Link>
-            <Link to="/login" className="text-sm font-medium text-slate-700 hover:text-slate-900 transition-colors">
-              Sign In
-            </Link>
-            <Link
-              to="/register"
-              className="text-sm font-semibold bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded-lg shadow-sm transition-all hover:shadow"
-            >
-              Start Free Trial
-            </Link>
+          <nav className="hidden md:flex items-center gap-1">
+            {links.map((l) => (
+              <NavLink key={l.to} to={l.to} end className={linkClass}>
+                <l.icon className="w-4 h-4" />
+                {l.label}
+              </NavLink>
+            ))}
+            {!user && (
+              <>
+                <Link to="/login" className="text-sm font-semibold text-slate-700 px-3 py-2">Sign In</Link>
+                <Link to="/register" className="text-sm font-semibold bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded-lg">
+                  Register Company
+                </Link>
+              </>
+            )}
           </nav>
 
           {/* Mobile Menu Button */}
-          <div className="flex items-center space-x-2 md:hidden">
-            <Link
-              to="/login"
-              className="text-xs font-semibold text-teal-700 bg-teal-50 border border-teal-200 px-3 py-1.5 rounded-lg"
-            >
-              Sign In
-            </Link>
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen((prev) => !prev)}
-              aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-              aria-expanded={mobileMenuOpen}
-              className="p-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors"
-            >
-              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
+            aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={mobileMenuOpen}
+            className="md:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100"
+          >
+            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
         </div>
 
-        {/* Mobile Dropdown Navigation */}
         {mobileMenuOpen && (
-          <nav className="md:hidden border-t border-slate-200 bg-white px-4 py-4 space-y-2 shadow-lg">
-            <Link
-              to="/careers"
-              onClick={() => setMobileMenuOpen(false)}
-              className="block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100"
-            >
-              Careers Portal
-            </Link>
-            <Link
-              to="/profiles"
-              onClick={() => setMobileMenuOpen(false)}
-              className="block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100"
-            >
-              Talent Network (Profiles)
-            </Link>
-            <Link
-              to="/login"
-              onClick={() => setMobileMenuOpen(false)}
-              className="block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100"
-            >
-              Sign In to Organization
-            </Link>
-            <Link
-              to="/register"
-              onClick={() => setMobileMenuOpen(false)}
-              className="block text-center text-sm font-semibold bg-teal-600 hover:bg-teal-700 text-white px-4 py-2.5 rounded-lg shadow-sm"
-            >
-              Start Free Trial
-            </Link>
+          <nav className="md:hidden border-t border-slate-200 bg-white px-4 py-3 space-y-1 shadow-lg">
+            {links.map((l) => (
+              <NavLink key={l.to} to={l.to} end onClick={() => setMobileMenuOpen(false)} className={linkClass}>
+                <l.icon className="w-4 h-4" />
+                {l.label}
+              </NavLink>
+            ))}
+            {!user && (
+              <Link to="/login" onClick={() => setMobileMenuOpen(false)} className="block px-3 py-2 text-sm font-semibold text-teal-700">
+                Sign In
+              </Link>
+            )}
           </nav>
         )}
       </header>

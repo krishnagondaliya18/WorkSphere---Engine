@@ -12,10 +12,10 @@ import {
 
 const employeeNavItems: NavItem[] = [
   { label: 'My Workspace', to: '/employee/dashboard', icon: Home },
-  { label: 'Assigned Tasks', to: '/employee/tasks', icon: CheckCircle2 },
+  { label: 'Assigned Tasks', to: '/employee/tasks', section: 'Daily work', icon: CheckCircle2 },
   { label: 'Submit Daily Report', to: '/employee/submit-report', icon: FileText },
   { label: 'Report History', to: '/employee/reports', icon: FileText },
-  { label: 'Work Requests & Blockers', to: '/employee/requests', icon: Send },
+  { label: 'Work Requests & Blockers', to: '/employee/requests', section: 'Me', icon: Send },
   { label: 'My Profile & Details', to: '/employee/profile', icon: UserCircle },
   { label: 'Notification Center', to: '/employee/notifications', icon: BellRing },
 ];

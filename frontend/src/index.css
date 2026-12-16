@@ -7,3 +7,21 @@
     @apply antialiased selection:bg-teal-500 selection:text-white;
   }
 }
+
+@layer base {
+  :focus-visible { @apply outline outline-2 outline-offset-2 outline-teal-500; }
+  table tbody tr { @apply transition-colors hover:bg-slate-50/80; }
+}
+
+@layer components {
+  .page-enter { animation: page-enter 0.25s ease-out; }
+}
+
+@keyframes page-enter {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-enter { animation: none; }
+}

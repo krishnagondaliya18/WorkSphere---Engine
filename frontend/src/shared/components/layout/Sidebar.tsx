@@ -7,6 +7,8 @@ export interface NavItem {
   to: string;
   icon: LucideIcon;
   badge?: string;
+  /** Heading shown above the first item of a workflow group */
+  section?: string;
 }
 
 interface SidebarProps {
@@ -51,15 +53,20 @@ export const Sidebar: React.FC<SidebarProps> = ({ title, items, isOpen = false, 
           {items.map((item) => {
             const Icon = item.icon;
             return (
+              <React.Fragment key={item.to}>
+              {item.section && (
+                <p className="px-3 pt-4 pb-1 text-[10px] font-bold uppercase tracking-widest text-slate-500">
+                  {item.section}
+                </p>
+              )}
               <NavLink
-                key={item.to}
                 to={item.to}
                 end={item.to.split('/').length <= 3}
                 onClick={onClose}
                 className={({ isActive }) =>
                   `flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
                     isActive
-                      ? 'bg-teal-600 text-white shadow-sm'
+                      ? 'bg-gradient-to-r from-teal-600 to-violet-600 text-white shadow-lg shadow-teal-900/40'
                       : 'text-slate-400 hover:text-slate-100 hover:bg-slate-800/60'
                   }`
                 }
@@ -74,6 +81,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ title, items, isOpen = false, 
                   </span>
                 )}
               </NavLink>
+              </React.Fragment>
             );
           })}
         </nav>

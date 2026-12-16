@@ -38,7 +38,7 @@ export const Navbar: React.FC<NavbarProps> = ({ portalTitle, onMenuToggle }) => 
   }, []);
 
   return (
-    <header className="h-16 bg-white border-b border-slate-200 px-3 sm:px-6 flex items-center justify-between sticky top-0 z-30 gap-2">
+    <header className="h-16 bg-white/85 backdrop-blur border-b border-slate-200 px-3 sm:px-6 flex items-center justify-between sticky top-0 z-30 gap-2">
       <div className="flex items-center space-x-2 sm:space-x-3 min-w-0">
         {onMenuToggle && (
           <button
@@ -97,6 +97,12 @@ export const Navbar: React.FC<NavbarProps> = ({ portalTitle, onMenuToggle }) => 
           </div>
         )}
 
+        <Link
+          to="/feed"
+          className="hidden md:inline-flex items-center px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:text-teal-700 hover:bg-teal-50 rounded-md transition-colors"
+        >
+          Feed
+        </Link>
         <Link
           to="/careers"
           className="hidden md:inline-flex items-center px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:text-teal-700 hover:bg-teal-50 rounded-md transition-colors"

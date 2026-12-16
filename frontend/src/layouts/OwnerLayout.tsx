@@ -14,11 +14,11 @@ import {
 
 const ownerNavItems: NavItem[] = [
   { label: 'Executive Overview', to: '/owner/dashboard', icon: LayoutDashboard },
-  { label: 'Company Profile', to: '/owner/organization', icon: Building },
+  { label: 'Company Profile', to: '/owner/organization', section: 'Company setup', icon: Building },
   { label: 'Departments & Teams', to: '/owner/departments', icon: Users },
   { label: 'Workforce Members', to: '/owner/members', icon: Briefcase },
-  { label: 'Company Projects', to: '/owner/projects', icon: FolderGit2 },
-  { label: 'Analytics & KPIs', to: '/owner/analytics', icon: BarChart3 },
+  { label: 'Company Projects', to: '/owner/projects', section: 'Work', icon: FolderGit2 },
+  { label: 'Analytics & KPIs', to: '/owner/analytics', section: 'Insights', icon: BarChart3 },
   { label: 'Audit Trail', to: '/owner/audit-logs', icon: ShieldAlert },
   { label: 'Workspace Settings', to: '/owner/settings', icon: Settings },
 ];

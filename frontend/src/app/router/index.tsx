@@ -23,6 +23,8 @@ import { LoginPage } from '@/pages/auth/LoginPage';
 import { RegisterPage } from '@/pages/auth/RegisterPage';
 import { SelectOrganizationPage } from '@/pages/auth/SelectOrganizationPage';
 
+import { FeedPage } from '@/pages/feed/FeedPage';
+
 // Owner Pages
 import { OwnerDashboardPage } from '@/pages/owner/OwnerDashboardPage';
 import {
@@ -87,6 +89,7 @@ export const router = createBrowserRouter([
     element: <PublicLayout />,
     children: [
       { index: true, element: <LandingPage /> },
+      { path: 'feed', element: <FeedPage /> },
       { path: 'careers', element: <CareersPage /> },
       { path: 'profiles', element: <ProfilesPage /> },
       { path: '404', element: <NotFoundPage /> },

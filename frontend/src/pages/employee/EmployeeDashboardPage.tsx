@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '@/shared/hooks/useAuth';
 import { useWorkspace } from '@/shared/store/workspaceStore';
 import { CheckCircle2, FileText, Send, UserCheck, ArrowRight } from 'lucide-react';
+import { StatCard } from '@/shared/components/ui/StatCard';
 
 export const EmployeeDashboardPage: React.FC = () => {
   const { user, activeOrganization } = useAuth();
@@ -33,73 +34,68 @@ export const EmployeeDashboardPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="rounded-2xl bg-gradient-to-r from-teal-700 via-teal-600 to-violet-600 p-6 sm:p-8 text-white flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
+          <h1 className="text-2xl font-extrabold tracking-tight">
             Welcome, {user?.firstName || 'Colleague'}
           </h1>
-          <p className="text-sm text-slate-500">
-            Workforce Portal &bull; {activeOrganization?.organizationName}
+          <p className="text-sm text-teal-100 mt-1">
+            {activeOrganization?.organizationName}
             {me?.designation ? ` • ${me.designation}` : ''}
           </p>
         </div>
         <Link
           to="/employee/submit-report"
-          className="inline-flex items-center space-x-2 px-4 py-2.5 bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm rounded-xl shadow-sm transition-colors self-start"
+          className="inline-flex items-center space-x-2 px-4 py-2.5 bg-white text-teal-700 hover:bg-teal-50 font-bold text-sm rounded-xl shadow-sm transition-colors self-start"
         >
           <FileText className="w-4 h-4" />
-          <span>Submit Today&apos;s Work Report</span>
+          <span>{submittedToday ? 'Add another report' : "Submit Today's Work Report"}</span>
         </Link>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-        <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-          <div className="flex items-center justify-between text-slate-500 mb-2">
-            <span className="text-xs font-semibold uppercase tracking-wider">Assigned Tasks</span>
-            <CheckCircle2 className="w-4 h-4 text-teal-600" />
-          </div>
-          <div className="text-2xl font-bold text-slate-900">{openTasks}</div>
-          <p className="text-xs text-slate-500 mt-1">{myTasks.length} total assigned</p>
-        </div>
+      <ol className="grid grid-cols-1 sm:grid-cols-3 gap-3" aria-label="Today's workflow">
+        {[
+          { title: 'Work on tasks', note: openTasks ? `${openTasks} open` : 'All done', done: openTasks === 0, to: '/employee/tasks' },
+          { title: 'Submit daily report', note: submittedToday ? 'Submitted today' : 'Not yet submitted', done: submittedToday, to: '/employee/submit-report' },
+          { title: 'Check feedback', note: `${myReports.length} reports logged`, done: false, to: '/employee/reports' },
+        ].map((step, i) => (
+          <li key={step.title}>
+            <Link
+              to={step.to}
+              className="flex items-center gap-3 bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm hover:border-teal-400 transition-colors"
+            >
+              <span
+                className={`w-8 h-8 shrink-0 rounded-full flex items-center justify-center text-sm font-bold ${
+                  step.done ? 'bg-emerald-500 text-white' : 'bg-teal-50 text-teal-700'
+                }`}
+              >
+                {step.done ? '✓' : i + 1}
+              </span>
+              <span className="min-w-0">
+                <span className="block text-sm font-bold text-slate-900">{step.title}</span>
+                <span className="block text-xs text-slate-500">{step.note}</span>
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ol>
 
-        <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-          <div className="flex items-center justify-between text-slate-500 mb-2">
-            <span className="text-xs font-semibold uppercase tracking-wider">Today&apos;s Report</span>
-            <FileText className="w-4 h-4 text-teal-600" />
-          </div>
-          <div
-            className={`text-2xl font-bold ${
-              submittedToday ? 'text-emerald-600' : 'text-amber-600'
-            }`}
-          >
-            {submittedToday ? 'Submitted' : 'Pending'}
-          </div>
-          <p className="text-xs text-slate-500 mt-1">
-            {myReports.length} total reports logged
-          </p>
-        </div>
-
-        <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-          <div className="flex items-center justify-between text-slate-500 mb-2">
-            <span className="text-xs font-semibold uppercase tracking-wider">Open Requests</span>
-            <Send className="w-4 h-4 text-teal-600" />
-          </div>
-          <div className="text-2xl font-bold text-slate-900">{myRequests.length}</div>
-          <p className="text-xs text-slate-500 mt-1">Pending senior / HR review</p>
-        </div>
-
-        <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-          <div className="flex items-center justify-between text-slate-500 mb-2">
-            <span className="text-xs font-semibold uppercase tracking-wider">Reporting Senior</span>
-            <UserCheck className="w-4 h-4 text-teal-600" />
-          </div>
-          <div className="text-base font-bold text-slate-900 truncate">
-            {senior ? `${senior.firstName} ${senior.lastName}` : 'Company Owner'}
-          </div>
-          <p className="text-xs text-slate-500 mt-1 truncate">
-            {senior ? senior.designation : 'Top Leadership'}
-          </p>
-        </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <StatCard label="Assigned Tasks" value={openTasks} hint={`${myTasks.length} total assigned`} icon={CheckCircle2} />
+        <StatCard
+          label="Today's Report"
+          value={submittedToday ? 'Submitted' : 'Pending'}
+          hint={`${myReports.length} total reports logged`}
+          icon={FileText}
+          tone={submittedToday ? 'emerald' : 'amber'}
+        />
+        <StatCard label="Open Requests" value={myRequests.length} hint="Pending senior / HR review" icon={Send} tone="sky" />
+        <StatCard
+          label="Reporting Senior"
+          value={<span className="text-base">{senior ? `${senior.firstName} ${senior.lastName}` : 'Company Owner'}</span>}
+          hint={senior ? senior.designation : 'Top Leadership'}
+          icon={UserCheck}
+        />
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

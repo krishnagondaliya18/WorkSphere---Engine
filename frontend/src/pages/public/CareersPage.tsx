@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/shared/hooks/useAuth';
 import { useWorkspace } from '@/shared/store/workspaceStore';
 import {
@@ -26,7 +26,9 @@ export const CareersPage: React.FC = () => {
   const { state, submitJobApplication, upsertCandidateProfile } = useWorkspace();
   const navigate = useNavigate();
 
-  const [searchQuery, setSearchQuery] = useState('');
+  const [params] = useSearchParams();
+  const [searchQuery, setSearchQuery] = useState(params.get('q') || '');
+  const locationQuery = (params.get('loc') || '').trim().toLowerCase();
   const [selectedCompany, setSelectedCompany] = useState<string>('ALL');
   const [selectedType, setSelectedType] = useState<string>('ALL');
   const [selectedMode, setSelectedMode] = useState<string>('ALL');
@@ -81,6 +83,7 @@ export const CareersPage: React.FC = () => {
       if (selectedCompany !== 'ALL' && job.organizationName !== selectedCompany) return false;
       if (selectedType !== 'ALL' && job.employmentType !== selectedType) return false;
       if (selectedMode !== 'ALL' && job.workMode !== selectedMode) return false;
+      if (locationQuery && !job.location.toLowerCase().includes(locationQuery)) return false;
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase();
         const matches =
@@ -93,7 +96,7 @@ export const CareersPage: React.FC = () => {
       }
       return true;
     });
-  }, [state.jobs, state.organizations, selectedCompany, selectedType, selectedMode, searchQuery]);
+  }, [state.jobs, state.organizations, selectedCompany, selectedType, selectedMode, searchQuery, locationQuery]);
 
   const displayedJobs = openJobs.slice(0, visibleCount);
 
