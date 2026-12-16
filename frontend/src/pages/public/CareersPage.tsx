@@ -404,7 +404,7 @@ export const CareersPage: React.FC = () => {
           </button>
           <p className="text-xs text-slate-500">
             Looking to connect with recruiters?{' '}
-            <Link to="/profiles" className="text-teal-600 font-semibold hover:underline">
+            <Link to="/network" className="text-teal-600 font-semibold hover:underline">
               Explore Talent &amp; Recruiter Profiles
             </Link>
           </p>

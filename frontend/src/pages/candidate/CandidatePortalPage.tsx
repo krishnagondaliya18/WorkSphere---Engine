@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { StatusSteps } from '@/shared/components/ui/StatusSteps';
 import { useAuth } from '@/shared/hooks/useAuth';
 import { useWorkspace } from '@/shared/store/workspaceStore';
 import { Briefcase, Calendar, CheckCircle2, MessageSquare, Video, ExternalLink } from 'lucide-react';
@@ -128,6 +129,8 @@ export const CandidatePortalPage: React.FC = () => {
                     </Link>
                   </div>
                 </div>
+
+                <StatusSteps app={app} />
 
                 {interview && (
                   <div className="p-3 rounded-xl bg-teal-50/70 border border-teal-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">

@@ -6,6 +6,9 @@ export interface FeedPost {
   authorId: string;
   author: string;
   headline: string;
+  authorEmail?: string;
+  image?: string;
+  jobId?: string;
   text: string;
   createdAt: string;
   likedBy: string[];
@@ -34,10 +37,10 @@ export function useFeed() {
   });
 
   useEffect(() => {
-    try { localStorage.setItem(KEY, JSON.stringify(posts)); } catch { /* storage unavailable */ }
+    try { localStorage.setItem(KEY, JSON.stringify(posts)); } catch { /* storage full or unavailable */ }
   }, [posts]);
 
-  const addPost = (p: Pick<FeedPost, 'authorId' | 'author' | 'headline' | 'text'>) =>
+  const addPost = (p: Pick<FeedPost, 'authorId' | 'author' | 'headline' | 'text' | 'authorEmail' | 'image' | 'jobId'>) =>
     setPosts((all) => [
       { ...p, id: crypto.randomUUID(), createdAt: new Date().toISOString(), likedBy: [], comments: [] },
       ...all,

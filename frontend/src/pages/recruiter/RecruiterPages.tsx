@@ -403,6 +403,7 @@ export const RecruiterApplicantsPage: React.FC = () => {
         >
           <option value="ALL">All Stages ({apps.length})</option>
           <option value="APPLIED">Applied</option>
+                      <option value="UNDER_REVIEW">Under Review</option>
           <option value="SHORTLISTED">Shortlisted</option>
           <option value="INTERVIEW_SCHEDULED">Interview Scheduled</option>
           <option value="OFFERED">Offered</option>
@@ -525,6 +526,26 @@ export const RecruiterApplicantsPage: React.FC = () => {
 
                   </div>
                 </div>
+
+                <form
+                  className="flex gap-2"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    const note = new FormData(e.currentTarget).get('reply')?.toString().trim();
+                    if (!note) return;
+                    updateApplicationStatus(app.id, app.status, note);
+                    e.currentTarget.reset();
+                    showBanner(`Reply sent to ${app.candidateName}.`);
+                  }}
+                >
+                  <input
+                    name="reply"
+                    aria-label={`Reply to ${app.candidateName}`}
+                    placeholder="Write a review reply to the candidate"
+                    className="flex-1 min-w-0 text-xs border border-slate-300 rounded-lg px-3 py-2"
+                  />
+                  <button className="text-xs font-bold bg-slate-900 text-white rounded-lg px-4">Send reply</button>
+                </form>
 
                 {interview && (
                   <div className="p-3 rounded-xl bg-teal-50/70 border border-teal-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">

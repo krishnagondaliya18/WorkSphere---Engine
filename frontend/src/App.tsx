@@ -4,13 +4,16 @@ import { router } from './app/router';
 import { AuthProvider } from './app/providers/AuthProvider';
 import { QueryProvider } from './app/providers/QueryProvider';
 import { WorkspaceProvider } from './shared/store/workspaceStore';
+import { SocialProvider } from './shared/social/socialStore';
 
 export const App: React.FC = () => {
   return (
     <QueryProvider>
       <AuthProvider>
         <WorkspaceProvider>
-          <RouterProvider router={router} />
+          <SocialProvider>
+            <RouterProvider router={router} />
+          </SocialProvider>
         </WorkspaceProvider>
       </AuthProvider>
     </QueryProvider>

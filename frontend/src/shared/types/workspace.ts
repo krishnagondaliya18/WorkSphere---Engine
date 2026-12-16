@@ -145,6 +145,7 @@ export interface CandidateProfileRecord {
 
 export type ApplicationStatus =
   | 'APPLIED'
+  | 'UNDER_REVIEW'
   | 'SHORTLISTED'
   | 'INTERVIEW_SCHEDULED'
   | 'OFFERED'
@@ -164,6 +165,7 @@ export interface JobApplicationRecord {
   coverLetter: string;
   status: ApplicationStatus;
   hrNotes?: string;
+  history?: { status: ApplicationStatus; at: string; note?: string }[];
   appliedAt: string;
 }
 

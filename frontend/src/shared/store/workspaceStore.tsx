@@ -1295,7 +1295,7 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ chi
           ...prev,
           applications: prev.applications.map((a) =>
             a.id === applicationId
-              ? { ...a, status, hrNotes: hrNotes ?? a.hrNotes }
+              ? { ...a, status, hrNotes: hrNotes ?? a.hrNotes, history: [...(a.history ?? [{ status: a.status, at: a.appliedAt }]), { status, at: new Date().toISOString(), note: hrNotes }] }
               : a
           ),
           notifications: [
@@ -1304,7 +1304,7 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ chi
               recipientUserId: app.candidateId,
               organizationId: app.organizationId,
               title: 'Application Status Updated',
-              message: `Your application status changed to ${status.replace(/_/g, ' ')}.`,
+              message: hrNotes ? `Recruiter replied: ${hrNotes}` : `Your application status changed to ${status.replace(/_/g, ' ')}.`,
               link: '/candidate/applications',
               read: false,
               createdAt: new Date().toISOString(),
@@ -1385,7 +1385,7 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         ...prev,
         interviews: [interview, ...prev.interviews],
         applications: prev.applications.map((a) =>
-          a.id === input.application.id ? { ...a, status: 'INTERVIEW_SCHEDULED' } : a
+          a.id === input.application.id ? { ...a, status: 'INTERVIEW_SCHEDULED', history: [...(a.history ?? [{ status: a.status, at: a.appliedAt }]), { status: 'INTERVIEW_SCHEDULED' as const, at: new Date().toISOString() }] } : a
         ),
         messages: [
           ...prev.messages,
